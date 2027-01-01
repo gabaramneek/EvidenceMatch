@@ -6,7 +6,7 @@
 
 **Application runtime.** The main live workflow defaults to Google Gemini 3.5 Flash-Lite (`gemini-3.5-flash-lite`) for checklist generation and CV assessment. The offline demo and tests used no live model.
 
-**Capabilities used.** Local PowerShell and Python execution, Git history comparison, multi-file code review, PDF and DOCX inspection, offline testing, HTTP checks, Markdown editing and ZIP packaging. No remote review, scheduled task or hosted CI result is claimed.
+**Capabilities used.** Local PowerShell and Python execution, Git history comparison, multi-file code review, PDF and DOCX inspection, offline testing, HTTP checks, Markdown editing and ZIP packaging. The hosted run is recorded separately below.
 
 ## Selected commands executed
 
@@ -42,7 +42,11 @@ OK
 
 - A temporary extraction of the original ZIP served HTTP 200 for / and /challenge/demo on loopback. Checked navigation markup and the fixed reference response. This was an HTTP check without browser interaction or live AI inference.
 - [Review findings](review.md) cover the missing Windows fallback and advanced OpenAI disclosure, consent checks, quote validation, local storage and package inspection. Updated README.md and the evidence notes and captured the offline test output. Application source, matching rules, PDF fixtures, workflow and tests remain unchanged.
-- No Gemini or OpenAI runtime request was made. The entrant's earlier live observations are recorded separately in the [lifecycle summary](README.md). Public links and a hosted run remain pending.
+- No Gemini or OpenAI runtime request was made. The entrant's earlier live observations are recorded separately in the [lifecycle summary](README.md).
+
+## Hosted automation verification
+
+The entrant confirmed that [GitHub Actions run 53147266054](https://github.com/gabaramneek/EvidenceMatch/actions/runs/53147266054) **passed** on January 1, 2027 for commit `8bbec85` in the [public EvidenceMatch repository](https://github.com/gabaramneek/EvidenceMatch). The run took 14 seconds. Hosted automation verification is complete. GitHub Release publication is pending.
 
 ## Refreshed release check
 
