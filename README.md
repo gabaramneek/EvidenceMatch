@@ -1,4 +1,4 @@
-# EvidenceMatch v3 · Job Workspace
+# EvidenceMatch v4 · Candidate Shortlist & Review
 A local recruitment-review prototype for the coding challenge. It maps evidence in up to two redacted CVs to the requirements in a recruiter’s job description. It advises a human reviewer; it never rejects or contacts a candidate.
 
 ## Try it
@@ -31,7 +31,7 @@ Run `python -m unittest -v` for local tests. Tests cover the unchanged matcher, 
 
 ## Job Workspace (stage 2)
 
-This version adds a **Job Workspace** while keeping the existing Candidate Library and the original matching demo. It does not match stored CVs yet.
+Stage 2 adds a **Job Workspace** alongside the Candidate Library and original matching demo. The Stage 3 section below explains how to review saved CVs.
 
 1. If upgrading, stop the old server with Ctrl+C. Extract this ZIP into the same application folder and replace the app files. **Keep your existing `data` folder**. It contains the database used by both versions. A fresh folder starts with an empty library.
 2. Start the app as above. Under **Job Workspace**, choose **Load fictional example** or enter a job title and description.
@@ -47,3 +47,12 @@ This version adds a **Job Workspace** while keeping the existing Candidate Libra
 5. Tick permission to send the **job description** to Google, choose **Suggest checklist**, and review the wording, classification, and quotes. Then choose **Confirm checklist**. Use fictional or public descriptions for the free-tier demo. No candidate documents are sent to Gemini, and keys are not stored in the database.
 
 Gemini requests and responses are tested with mocks; a live Google request requires your own eligible API key and was not run. If quota, access, or model issues occur, save the checklist manually.
+
+## Candidate Shortlist & Review (stage 3)
+
+1. Upgrade in the same application folder: stop with Ctrl+C, extract this ZIP over the previous **app files**, and **keep the existing `data` folder**. No new dependencies. Start with `py app.py` in the same PowerShell window, then refresh http://localhost:8000.
+2. Under **Candidate Shortlist & Review**, click **Run offline demo**. Sample A is suggested for review on the shortlist; vague Sample B and the image-only Sample C appear in **Needs review**. Expand a candidate to see the exact evidence. Click **Try with mandatory certification** to see how adding a must-have changes the result. The fictional demo requires no key and doesn't modify your saved CVs or jobs.
+3. For a live test, keep your Gemini key in the same PowerShell window (see Stage 2). Select your saved confirmed job. Select the fictional CVs, approve sending their text and checklist to Gemini, then click **Review selected CVs**. You can run up to 20 readable CVs per batch, one at a time. Unreadable scans are listed for review without being sent.
+4. Use fictional CVs for the challenge. Live review sends extracted text as stored (the app cannot redact it for you), plus the confirmed checklist and its source quotes. It excludes filenames, original files, and the full job description. API quotas and provider processing apply. Job and CV records still stay in the existing local database; this release does not save review results after refresh.
+
+The **suggested shortlist** requires at least one Required item and direct quoted evidence for all Required items. Missing preferred items do not block it. Weak evidence, unsupported quotes, and scans go to **Needs review**. This prototype does not reject anyone or verify whether a claim is true. Tests exercise the Gemini request with a simulated response, not a billable live call.
