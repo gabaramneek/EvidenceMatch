@@ -129,7 +129,11 @@ class ShortlistTests(unittest.TestCase):
             for tab in (b"view-library",b"view-jobs",b"view-shortlist",b"view-final"):
                 self.assertIn(tab,page)
             self.assertEqual(len(req("/challenge/demo")["results"]),5)
-            self.assertEqual(len(req("/challenge/job")["criteria"]),6)
+            sample_job=req("/challenge/job")
+            self.assertEqual(set(sample_job),{"title","description"})
+            self.assertIn("Required qualifications",sample_job["description"])
+            self.assertIn(b'id="workspace-confirm" type="button" disabled',page)
+            self.assertIn(b'<summary>Manual options</summary>',page)
             self.assertTrue(req("/challenge/job-description").startswith(b"%PDF-"))
             self.assertTrue(req("/challenge/cv/B-Nisha-Rao.pdf").startswith(b"%PDF-"))
             self.assertEqual(req("/shortlist/demo")["results"][0]["lane"],"shortlist")

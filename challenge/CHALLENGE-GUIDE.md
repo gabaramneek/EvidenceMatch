@@ -5,7 +5,7 @@
 1. Open **Final Test → Run challenge demo**. The result appears on the same screen. Point out that this is a prewritten reference run over five full fictional CVs, not live AI.
 2. Expand **Dev Mehra**. The simple keyword baseline finds **4 of 4** phrases, but the work history mainly shows planning and processing another analyst's reports. The certification line is a preparation course and explicitly says no certification was awarded.
 3. Expand **Nisha Rao**. The baseline finds **2 of 4** phrases. She never needs to say “rotating equipment maintenance” or “vibration analysis”: the CV explains how she used FFT spectra and acceleration readings to diagnose a bearing fault on a pump. The CV also shows the required experience and states the required certification. SAP PM is preferred, so using Maximo does not block the shortlist.
-4. Show how **Load challenge job** puts the full posting and the six criteria into the Final Test editor. Point to the criteria confirmation before reviewing the saved CVs. If Gemini is available, show the live workflow as a separate step, not as the source of the offline output.
+4. Show how **Load challenge job** fills only the title and description. Approve sending the job text, click **Suggest checklist**, and let the judges see Gemini populate the empty checklist. Confirm the criteria, then select and review the saved fictional CVs. Manual entry is a fallback. If Gemini is available, show the live workflow separately from the offline reference demo.
 
 ## Reference results
 

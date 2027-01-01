@@ -57,9 +57,12 @@ header{padding:25px 30px;border-radius:16px}header h1{font-size:clamp(2rem,4.2vw
 <h3>Review criteria</h3>
 <p>Confirm what’s required and what’s preferred.</p>
 <div id="workspace-criteria"></div>
+<button id="workspace-confirm" type="button" disabled>Confirm checklist</button>
+<details class="auxiliary" id="workspace-manual">
+<summary>Manual options</summary>
 <button id="workspace-add" class="secondary" type="button">Add criterion</button>
 <button id="workspace-draft" class="secondary" type="button">Save draft</button>
-<button id="workspace-confirm" type="button">Confirm checklist</button>
+</details>
 <p id="workspace-message" role="status" aria-live="polite"></p>
 </div></div>
 <button type="button" data-go="final" class="secondary">Open Final Test</button>
@@ -208,7 +211,7 @@ refreshLibrary().catch(e=>libStatus(e.message,true));
 const job=(s)=>$('workspace-'+s);
 let jobConfig=null, activeJob=null, dirtyJob=false, busyJob=false;
 function noticeJob(text,error=false){job('message').textContent=text;job('message').className=error?'error':''}
-function jobDirty(){dirtyJob=true;job('state').textContent='Unsaved changes.'}
+function jobDirty(){dirtyJob=true;job('state').textContent='Unsaved changes.';job('confirm').disabled=busyJob||!job('criteria').children.length;}
 for(const name of ['title','description'])job(name).oninput=jobDirty;
 function addCriterion(row={criterion:'',level:'unclear',quote:''}){
  const list=job('criteria');
@@ -226,8 +229,9 @@ function addCriterion(row={criterion:'',level:'unclear',quote:''}){
 function loadJob(data){
  activeJob=data.id??null;dirtyJob=false;
  job('title').value=data.title??'';job('description').value=data.description??'';
- job('permission').checked=false;job('criteria').replaceChildren();
+ job('permission').checked=false;job('manual').open=false;job('criteria').replaceChildren();
  for(const item of data.criteria??[])addCriterion(item);
+ job('confirm').disabled=busyJob||!job('criteria').children.length;
  job('saved').value=activeJob??'';
  job('state').textContent=data.state==='confirmed'?'Checklist confirmed. Editing it requires a new confirmation.':data.state==='draft'?'Saved draft.':'New job, not yet saved.';
 }
@@ -241,12 +245,13 @@ async function updateJobList(){
  job('suggest').disabled=!jobConfig.gemini_configured||busyJob;
 }
 function lockJob(value){busyJob=value;
- for(const name of ['saved','sample','title','description','permission','add','draft','confirm'])job(name).disabled=value;
+ for(const name of ['saved','sample','title','description','permission','add','draft'])job(name).disabled=value;
+ job('confirm').disabled=value||!job('criteria').children.length;
  for(const el of job('criteria').querySelectorAll('input,select,textarea,button'))el.disabled=value;
  job('suggest').disabled=value||!jobConfig?.gemini_configured;
 }
 job('saved').onchange=async()=>{const id=job('saved').value;if(dirtyJob&&!confirm('Discard the unsaved edits to this job?')){job('saved').value=activeJob??'';return}try{loadJob(id?await dataRequest('/jobs/'+id):{});noticeJob('')}catch(e){job('saved').value=activeJob??'';noticeJob(e.message,true)}};
-job('sample').onclick=async()=>{if(busyJob||(dirtyJob&&!confirm('Replace unsaved edits with the challenge job?')))return;lockJob(true);try{loadJob(await dataRequest('/challenge/job'));jobDirty();noticeJob('Challenge job loaded. Check and confirm the criteria.')}catch(e){noticeJob(e.message,true)}finally{lockJob(false)}};
+job('sample').onclick=async()=>{if(busyJob||(dirtyJob&&!confirm('Replace unsaved edits with the challenge job?')))return;lockJob(true);try{loadJob(await dataRequest('/challenge/job'));jobDirty();noticeJob('Job loaded. Use Suggest checklist to generate criteria.')}catch(e){noticeJob(e.message,true)}finally{lockJob(false)}};
 job('add').onclick=()=>{addCriterion();jobDirty()};
 job('suggest').onclick=async()=>{
  if(!job('description').value.trim()){noticeJob('Paste a job description first.',true);return}

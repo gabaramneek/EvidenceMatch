@@ -1,4 +1,4 @@
-# EvidenceMatch v5
+# EvidenceMatch v5.1
 ## Explainable CV review for the GeeksforGeeks AI app challenge
 
 EvidenceMatch helps a recruiter see which parts of a CV support a job requirement, even when the CV uses different language. It distinguishes direct evidence from vague claims and missing information. It is a local prototype; it does not reject applicants, verify credentials, or make hiring decisions.
@@ -22,7 +22,7 @@ On macOS/Linux, use `python3` in place of `py`. If port 8000 is already in use, 
 ### Try a live run with the five CVs
 
 1. In **Candidate Library**, upload the five PDFs from `challenge/cvs`.
-2. In **Final Test**, choose **Load challenge job** to populate the fictional description and its six prewritten criteria. Alternatively paste `challenge/Rotating-Equipment-Engineer.txt` and enter the criteria manually or use **Suggest checklist**. Review and confirm the four required and two preferred items. Do not make SAP PM mandatory just for this example.
+2. In **Final Test**, choose **Load challenge job** or paste `challenge/Rotating-Equipment-Engineer.txt`. No criteria are prefilled. Approve sending the description, then click **Suggest checklist** to generate the criteria with Gemini. Review and confirm the required versus preferred items. Keep SAP PM preferred for this example. **Manual options** is a fallback, not part of the live demo.
 3. Select the confirmed job, choose the five fictional CVs only, approve sending the text and checklist to Gemini, and choose **Review selected CVs**. Scroll to the results or open Shortlist. You can use **Stop after current CV** to avoid sending the rest of a batch.
 4. Compare live evidence and lanes with the reference results in [Challenge guide](challenge/CHALLENGE-GUIDE.md). Model interpretations can differ. A service error means **unassessed**, not a mismatch.
    

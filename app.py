@@ -114,7 +114,8 @@ class Handler(BaseHTTPRequestHandler):
         if not self.local_request():
             return self.j(403,{"error":"Open this app on localhost."})
         if self.path=="/challenge/job":
-            return self.j(200,shortlist.challenge_job())
+            sample=shortlist.challenge_job()
+            return self.j(200,{key:sample[key] for key in ("title","description")})
         if self.path=="/challenge/demo":
             return self.j(200,shortlist.challenge_demo())
         if self.path=="/challenge/job-description":
