@@ -107,7 +107,7 @@ function libStatus(s,error=false){statusLine.textContent=s;statusLine.className=
 async function dataRequest(path,body){
  const response=await fetch(path,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
  const data=await response.json();
- if(!response.ok)throw Error(data.error||'The library request did not complete.');
+ if(!response.ok)throw Object.assign(Error(data.error||'The request did not complete.'),{stopBatch:data.stop_batch===true});
  return data;
 }
 const displayState={ready:'Ready',review:'Needs review',duplicate:'Already saved',error:'Not imported'};
@@ -255,7 +255,7 @@ function showPool(title,results,mode,criteria){
   const list=results.filter(r=>r.lane===lane);
   const region=add(root,'div','','card');region.style.marginTop='12px';
   add(region,'h3',heading+' · '+list.length);
-  if(!list.length)add(region,'p',lane==='shortlist'?'No CV in this run demonstrated all required items.':'No CV needs extra review in this run.','muted');
+  if(!list.length)add(region,'p',lane==='shortlist'?(results.some(r=>r.assessments.length)?'No assessed CV demonstrated all required items.':'No CV was assessed, so no shortlist was generated.'):'No CV needs extra review in this run.','muted');
   for(const r of list){
    const detail=add(region,'details');add(detail,'summary',r.name);add(detail,'p',r.note,'muted');
    if(r.id){const a=add(detail,'a','Download original CV','original-link');a.href='/library/'+r.id+'/original';}
@@ -328,13 +328,13 @@ pool('run').onclick=async()=>{
  try{
   for(const id of ids){
    if(poolStop)break;
-   poolStatus('Reviewing CV '+(processed+1)+' of '+ids.length+'…');
+   poolStatus('Reviewing CV '+(processed+1)+' of '+ids.length+'… Temporary Gemini errors may be retried automatically.');
    try{
     results.push(await dataRequest('/shortlist/assess',{job_id:snapshot.job.id,revision:snapshot.job.revision,candidate_id:id,permission:true}));
    }catch(e){
     const doc=snapshot.documents.find(d=>d.id===id);
     results.push({id,name:doc.name,lane:'review',note:e.message,assessments:[]});failures++;
-    if(/quota|key or model|checklist changed|confirmed checklist/.test(e.message))poolStop=true;
+    if(e.stopBatch||/checklist changed|confirmed checklist/.test(e.message))poolStop=true;
    }
    processed++;
   }
@@ -343,7 +343,8 @@ pool('run').onclick=async()=>{
    results.push({id,name:doc.name,lane:'review',note:'Not sent. The run stopped before this CV.',assessments:[]});
   }
   showPool(snapshot.job.title,results,'Gemini-assisted evidence review · recruiter decision required.',snapshot.job.criteria);
-  poolStatus('Processed '+processed+' of '+ids.length+' selected CVs.'+(failures?' '+failures+' could not be assessed.':'')+(poolStop&&processed<ids.length?' The remaining CVs were not sent.':''),failures>0);
+  const assessed=results.filter(r=>r.assessments.length>0).length;
+  poolStatus('Assessed '+assessed+' of '+ids.length+' selected CVs.'+(failures?' '+failures+' returned an error; expand the CV for details.':'')+(poolStop&&processed<ids.length?' The remaining CVs were not sent.':''),failures>0);
  }finally{poolBusy=false;pool('permission').checked=false;poolButtons()}
 };
 

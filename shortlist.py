@@ -3,6 +3,8 @@ import hashlib
 import json
 import os
 import re
+import time
+import random
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -68,6 +70,45 @@ def candidate_result(doc, assessments=None, issue=""):
     return {"id":doc.get("id"),"name":doc["name"],"lane":lane,"note":note,
             "assessments":assessments}
 
+class GeminiRequestError(ValueError):
+    def __init__(self, message, stop_batch=False):
+        super().__init__(message)
+        self.stop_batch = stop_batch
+
+def request_gemini(req):
+    # Do not surface raw provider bodies: they may echo input or configuration.
+    for attempt in range(3):
+        delay = (1.0 * 2**attempt) + random.uniform(0, 0.35)
+        try:
+            with urllib.request.urlopen(req,timeout=25) as res:
+                return json.loads(res.read(512*1024))
+        except urllib.error.HTTPError as exc:
+            code = exc.code
+            retry_after = (exc.headers.get("Retry-After") or "").strip() if exc.headers else ""
+            exc.close()
+            has_short_wait = retry_after.isascii() and retry_after.isdigit() and len(retry_after)<4 and int(retry_after)<=8
+            can_wait = not retry_after or has_short_wait
+            if attempt < 2 and can_wait and (code in {408,500,502,503,504} or (code==429 and has_short_wait)):
+                time.sleep(max(delay,int(retry_after) if has_short_wait else 0))
+                continue
+            if code == 429:
+                raise GeminiRequestError("Gemini limit reached (HTTP 429). Wait before retrying or check AI Studio quota.",True) from None
+            if code in {401,403,404}:
+                raise GeminiRequestError(f"Gemini key or model unavailable (HTTP {code}). Check Google AI Studio.",True) from None
+            if code in {400,402,412}:
+                raise GeminiRequestError(f"Gemini rejected the request (HTTP {code}). Expand this CV to see the code; check AI Studio or share only the code for troubleshooting.",True) from None
+            if code in {408,500,502,503,504}:
+                raise GeminiRequestError(f"Gemini service did not complete the request (HTTP {code}). Try again later.",True) from None
+            raise GeminiRequestError(f"Gemini could not process this CV (HTTP {code}). Review it manually or share only the code for troubleshooting.") from None
+        except (urllib.error.URLError,TimeoutError,ConnectionError):
+            if attempt < 2:
+                time.sleep(delay)
+                continue
+            raise GeminiRequestError("Gemini could not be reached after retries. Check your connection and try later.",True) from None
+        except (OSError,ValueError):
+            raise GeminiRequestError("Could not read Gemini’s response. Retry or review this CV manually.") from None
+
+
 def ask_gemini(criteria, cv):
     key = os.environ.get("GEMINI_API_KEY")
     if not key:
@@ -82,17 +123,7 @@ def ask_gemini(criteria, cv):
             "contents":[{"role":"user","parts":[{"text":json.dumps(content,ensure_ascii=False)}]}],
             "generationConfig":{"responseMimeType":"application/json","responseJsonSchema":SCHEMA}}).encode(),
         headers={"Content-Type":"application/json","x-goog-api-key":key})
-    try:
-        with urllib.request.urlopen(req,timeout=35) as res:
-            v = json.loads(res.read(512*1024))
-    except urllib.error.HTTPError as exc:
-        if exc.code == 429:
-            raise ValueError("Gemini quota or rate limit reached. Stop the run and retry later.") from None
-        if exc.code in (401,403,404):
-            raise ValueError("Gemini could not use this key or model. Check Google AI Studio.") from None
-        raise ValueError("Gemini could not process this CV. Retry or review it manually.") from None
-    except (OSError,ValueError):
-        raise ValueError("Could not read Gemini’s response. Retry or review this CV manually.") from None
+    v = request_gemini(req)
     try:
         first=v["candidates"][0]
         if first.get("finishReason")!="STOP":

@@ -1,4 +1,4 @@
-# EvidenceMatch v4 · Candidate Shortlist & Review
+# EvidenceMatch v4.1 · Candidate Shortlist & Review
 A local recruitment-review prototype for the coding challenge. It maps evidence in up to two redacted CVs to the requirements in a recruiter’s job description. It advises a human reviewer; it never rejects or contacts a candidate.
 
 ## Try it
@@ -56,3 +56,7 @@ Gemini requests and responses are tested with mocks; a live Google request requi
 4. Use fictional CVs for the challenge. Live review sends extracted text as stored (the app cannot redact it for you), plus the confirmed checklist and its source quotes. It excludes filenames, original files, and the full job description. API quotas and provider processing apply. Job and CV records still stay in the existing local database; this release does not save review results after refresh.
 
 The **suggested shortlist** requires at least one Required item and direct quoted evidence for all Required items. Missing preferred items do not block it. Weak evidence, unsupported quotes, and scans go to **Needs review**. This prototype does not reject anyone or verify whether a claim is true. Tests exercise the Gemini request with a simulated response, not a billable live call.
+
+### Gemini errors in v4.1
+
+The live review retries selected temporary service or connection errors up to twice. Limits and persistent request or service failures can stop the batch. Expand a failed CV row to see the status code, where available; the app does not display the raw provider message. Only successfully assessed CVs are counted as assessed. The no-key demo still works.

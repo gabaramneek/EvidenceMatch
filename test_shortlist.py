@@ -71,6 +71,38 @@ class ShortlistTests(unittest.TestCase):
         rows=s.validate(self.raw(),[{**self.row,"level":"preferred"}],self.quote)
         self.assertEqual(s.candidate_result({"name":"A"},rows)["lane"],"review")
 
+
+    def provider_error(self,code,headers=None):
+        from email.message import Message
+        h=Message()
+        for k,v in (headers or {}).items():
+            h[k]=v
+        return urllib.error.HTTPError("https://example.test",code,"provider message",h,io.BytesIO(b"private details"))
+
+    def test_retry_recovers_from_temporary_service_error(self):
+        with patch("urllib.request.urlopen",side_effect=[self.provider_error(503),io.BytesIO(b"{}")]) as http, patch("shortlist.time.sleep") as pause:
+            self.assertEqual(s.request_gemini("https://example.test"),{})
+            self.assertEqual(http.call_count,2)
+            pause.assert_called_once()
+
+    def test_limit_without_short_retry_stops_batch(self):
+        for headers in ({}, {"Retry-After":"120"}):
+            with patch("urllib.request.urlopen",side_effect=self.provider_error(429,headers)) as http, patch("shortlist.time.sleep") as pause:
+                with self.assertRaisesRegex(s.GeminiRequestError,"HTTP 429") as error:
+                    s.request_gemini("https://example.test")
+                self.assertTrue(error.exception.stop_batch)
+                http.assert_called_once()
+                pause.assert_not_called()
+
+    def test_persistent_errors_are_bounded_and_sanitized(self):
+        for code,calls in ((400,1),(503,3)):
+            with patch("urllib.request.urlopen",side_effect=[self.provider_error(code) for _ in range(calls)]) as http, patch("shortlist.time.sleep"):
+                with self.assertRaisesRegex(s.GeminiRequestError,f"HTTP {code}") as error:
+                    s.request_gemini("https://example.test")
+                self.assertTrue(error.exception.stop_batch)
+                self.assertNotIn("private details",str(error.exception))
+                self.assertEqual(http.call_count,calls)
+
     def test_http_routes(self):
         server=ThreadingHTTPServer(("127.0.0.1",0),app.Handler)
         thread=threading.Thread(target=server.serve_forever,kwargs={"poll_interval":.01},daemon=True)
@@ -96,6 +128,11 @@ class ShortlistTests(unittest.TestCase):
                 self.assertEqual(req("/shortlist/assess",self.packet)["lane"],"shortlist")
                 self.assertEqual(req("/shortlist/assess",{**self.packet,"candidate_id":self.docs["c"]["id"]})["lane"],"review")
                 mocked.assert_called_once()
+            with patch("shortlist.ask_gemini",side_effect=s.GeminiRequestError("Busy (HTTP 503)",True)):
+                with self.assertRaises(urllib.error.HTTPError) as error:
+                    req("/shortlist/assess",self.packet)
+                self.assertEqual(json.load(error.exception),{"error":"Busy (HTTP 503)","stop_batch":True})
+                error.exception.close()
         finally:
             server.shutdown()
             server.server_close()

@@ -179,6 +179,8 @@ class Handler(BaseHTTPRequestHandler):
             if data.get("permission") is not True:
                 raise ValueError("Confirm that you have permission to send the redacted inputs to the AI provider.")
             self.j(200,ask_model(data))
+        except shortlist.GeminiRequestError as exc:
+            self.j(400,{"error":str(exc),"stop_batch":exc.stop_batch})
         except (ValueError,UnicodeError) as exc:
             self.j(400,{"error":str(exc)})
     def log_message(self,format,*args):
