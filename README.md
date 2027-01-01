@@ -1,62 +1,60 @@
-# EvidenceMatch v4.1 · Candidate Shortlist & Review
-A local recruitment-review prototype for the coding challenge. It maps evidence in up to two redacted CVs to the requirements in a recruiter’s job description. It advises a human reviewer; it never rejects or contacts a candidate.
+# EvidenceMatch v5
+## Explainable CV review for the GeeksforGeeks AI app challenge
 
-## Try it
-1. Install Python 3.10 or later. Unzip the project and open a terminal in the unzipped project folder.
-2. Install PDF support with `py -m pip install -r requirements.txt` on Windows (or `python3 -m pip install -r requirements.txt` on macOS/Linux). A virtual environment is recommended. Then run `py app.py` on Windows or `python3 app.py` on macOS/Linux.
-3. Open http://localhost:8000. The fictional rotating-equipment case is loaded automatically and needs no API key.
-4. Try **Candidate Library → Choose CV files** with the three files in `samples/`. The text-based PDF and DOCX should show **Ready**; the image-only PDF should show **Needs review**. Reimport one file to try duplicate detection. Stop and restart the app to verify the records persist.
-5. For live mode in the original matching demo, start the server with an OpenAI API key in the `OPENAI_API_KEY` environment variable. On PowerShell, set `$env:OPENAI_API_KEY = "your-key"` in your own terminal, then run `py app.py`; on macOS/Linux, set `export OPENAI_API_KEY="your-key"` then run `python3 app.py`. Do not put keys in files, screenshots, Git or shared chat. Optional: set `OPENAI_MODEL` to an accessible Responses API model that supports JSON mode.
-6. In the original matching demo, paste redacted CV text or upload plain text; The matching form does not yet use the saved candidate library. Tick the permission box before running live analysis. Use fictional or authorized, redacted inputs. Provider processing and charges apply in live mode.
+EvidenceMatch helps a recruiter see which parts of a CV support a job requirement, even when the CV uses different language. It distinguishes direct evidence from vague claims and missing information. It is a local prototype; it does not reject applicants, verify credentials, or make hiring decisions.
 
-## Candidate library (stage 1)
-- Upload up to 10 PDF or .docx CVs per batch, 5 MiB per file. Legacy .doc files and OCR are not supported. PDFs with no readable text, missing text on some pages, or password protection go to **Needs review**.
-- The local SQLite file, `data/candidates.sqlite3`, retains originals, extracted text and review status. Identical bytes are detected by checksum; a revised CV is a new record. You can preview the text, download the original, or remove a record.
-- This prototype is for a single trusted computer, not shared hosting. The database is not encrypted by the app. Use fictional CVs for the demo; don't put the database in a ZIP, public repo, or shared folder with real applicant data.
-- Stage 2 is the recruiter job workspace (confirm required vs. preferred qualifications). Stage 3 evaluates the saved pool and shows an evidence-linked shortlist and Needs review queue. The final challenge demo targets about 20 fictional CVs.
+### Quick start on Windows
 
-## What judges should see
-- Both fictional CVs use “vibration analysis.” Candidate A lists it vaguely. Candidate B describes diagnosing a bearing fault from pump readings without using the target job title. The demo separates a claim from job-relevant evidence.
-- A generic course or relevant hands-on work does not prove the exact certification in the job description. A preferred CMMS requirement is not a mandatory gate.
-- Live mode can compare trusted syllabus excerpts supplied by the reviewer. It does not fetch or independently validate issuer pages or verify credentials.
-- The built-in report is a fixed sample, not a live AI output. With a configured API key, the app sends the supplied text to the model and validates quoted passages before rendering the AI result. Matching does not save its input to the library or pass candidate display names to the model. Names inside pasted text still need to be redacted. Uploads to the separate library are saved locally and do not call the AI provider.
+1. Stop an earlier version with Ctrl+C. Unzip into the same application folder and replace the app files, not the existing `data` folder. That folder contains your saved jobs and CVs. For a fresh install, use a new folder.
+2. Open PowerShell in the folder containing `app.py`. If you haven't already installed the dependencies, run `py -m pip install -r requirements.txt`. Then run `py app.py`.
+3. Open http://localhost:8000. Go to **Final Test → Run challenge demo**. No external service or API key is needed for this example.
+4. Expand **Nisha Rao** in Suggested shortlist and **Dev Mehra** in Needs review. Their underlying CVs are downloadable from the result. The demo uses five fictional CVs and prewritten reference labels. It is not a live model run.
 
-## Architecture
-Buildless browser UI, Python standard-library HTTP server bound to loopback, optional OpenAI Responses API backend. Live mode checks request size, requires explicit authorization in the form, treats CV/JD text as untrusted, and checks exact quoted passages against the original documents. Exact quote checks reduce fabricated evidence; they do not establish that a quote actually proves the requirement. Human review remains necessary.
+On macOS/Linux, use `python3` in place of `py`. If port 8000 is already in use, stop the older copy before reopening. Keep the terminal running while using the app.
 
-## Evaluation to include in the submission
-Make a small synthetic set covering equivalent wording, keyword stuffing, vague but relevant work, irrelevant work, exact credentials, related training, and required versus preferred conditions. Have a reviewer label each requirement/CV pair before seeing the results. Compare against a baseline that marks a requirement as matched if its target phrase occurs anywhere in the CV. Report missed real matches, false matches, and unsupported quotes for each method. Swap CV order and paraphrase equivalent evidence to check that wording or placement does not change the result. No measured accuracy claim is made for this prototype.
- 
-Run `python -m unittest -v` for local tests. Tests cover the unchanged matcher, bulk PDF/DOCX import, scan handling, persistence across restart, byte-for-byte original download, duplicates, and removal. The mocked model test does not spend API credits or transmit documents.
+### Four tabs
 
-## Job Workspace (stage 2)
+- **Candidate Library:** Import up to ten text-based PDFs or Word DOCX files at a time, up to 5 MiB each. Preview the text, download the original, or remove a document. Identical uploads are detected by checksum. Image-only or partly unreadable files go to Needs review; OCR is not included.
+- **Job Workspace:** Paste a job description, add a checklist by hand or ask Gemini to suggest one, and confirm which criteria are required or preferred. Source quotes must appear in the job description. Drafts are not eligible for matching.
+- **Shortlist:** Inspect the current review without the input form. Expand each candidate for exact passages, reasoning, and optional follow-up questions.
+- **Final Test:** Paste the job, confirm the checklist, select the saved CVs, and run the review. Results appear immediately below the controls when the assessment finishes; no tab switch is needed.
 
-Stage 2 adds a **Job Workspace** alongside the Candidate Library and original matching demo. The Stage 3 section below explains how to review saved CVs.
+### Try a live run with the five CVs
 
-1. If upgrading, stop the old server with Ctrl+C. Extract this ZIP into the same application folder and replace the app files. **Keep your existing `data` folder**. It contains the database used by both versions. A fresh folder starts with an empty library.
-2. Start the app as above. Under **Job Workspace**, choose **Load fictional example** or enter a job title and description.
-3. Without an API key, choose **Add criterion manually** and label it Required or Preferred. You can save incomplete work as a draft. Before confirming, resolve any Unclear items; no CVs are scored in Stage 2.
-4. For Gemini suggestions, create an API key in [Google AI Studio](https://aistudio.google.com/apikey). Enter it locally before starting the server. In PowerShell:
+1. In **Candidate Library**, upload the five PDFs from `challenge/cvs`.
+2. In **Final Test**, choose **Load challenge job** to populate the fictional description and its six prewritten criteria. Alternatively paste `challenge/Rotating-Equipment-Engineer.txt` and enter the criteria manually or use **Suggest checklist**. Review and confirm the four required and two preferred items. Do not make SAP PM mandatory just for this example.
+3. Select the confirmed job, choose the five fictional CVs only, approve sending the text and checklist to Gemini, and choose **Review selected CVs**. Scroll to the results or open Shortlist. You can use **Stop after current CV** to avoid sending the rest of a batch.
+4. Compare live evidence and lanes with the reference results in [Challenge guide](challenge/CHALLENGE-GUIDE.md). Model interpretations can differ. A service error means **unassessed**, not a mismatch.
+   
+### Configure Gemini privately
 
-   ```powershell
-   $env:GEMINI_API_KEY = [System.Net.NetworkCredential]::new('', (Read-Host 'Paste Gemini API key' -AsSecureString)).Password
-   py app.py
-   ```
+Create your key in [Google AI Studio](https://aistudio.google.com/apikey). Stop the app if it is already running. Enter the following in PowerShell, paste your key at its hidden prompt, and start the app **in the same window**:
 
-   On macOS/Linux with Bash: `read -rs GEMINI_API_KEY; export GEMINI_API_KEY`, then `python3 app.py`. The default model is `gemini-3.5-flash-lite`; `GEMINI_MODEL` can override it. Do not share the key or commit it to source control.
-5. Tick permission to send the **job description** to Google, choose **Suggest checklist**, and review the wording, classification, and quotes. Then choose **Confirm checklist**. Use fictional or public descriptions for the free-tier demo. No candidate documents are sent to Gemini, and keys are not stored in the database.
+```powershell
+$env:GEMINI_API_KEY = [System.Net.NetworkCredential]::new('', (Read-Host 'Paste Gemini API key' -AsSecureString)).Password
+py app.py
+```
 
-Gemini requests and responses are tested with mocks; a live Google request requires your own eligible API key and was not run. If quota, access, or model issues occur, save the checklist manually.
+On Bash: `read -rs GEMINI_API_KEY; export GEMINI_API_KEY`, then `python3 app.py`. Closing the terminal clears a key set this way. Do not put it in a code file, repository, screenshot, or chat. The default model is `gemini-3.5-flash-lite`; `GEMINI_MODEL` can override it.
 
-## Candidate Shortlist & Review (stage 3)
+### How the evidence review works
 
-1. Upgrade in the same application folder: stop with Ctrl+C, extract this ZIP over the previous **app files**, and **keep the existing `data` folder**. No new dependencies. Start with `py app.py` in the same PowerShell window, then refresh http://localhost:8000.
-2. Under **Candidate Shortlist & Review**, click **Run offline demo**. Sample A is suggested for review on the shortlist; vague Sample B and the image-only Sample C appear in **Needs review**. Expand a candidate to see the exact evidence. Click **Try with mandatory certification** to see how adding a must-have changes the result. The fictional demo requires no key and doesn't modify your saved CVs or jobs.
-3. For a live test, keep your Gemini key in the same PowerShell window (see Stage 2). Select your saved confirmed job. Select the fictional CVs, approve sending their text and checklist to Gemini, then click **Review selected CVs**. You can run up to 20 readable CVs per batch, one at a time. Unreadable scans are listed for review without being sent.
-4. Use fictional CVs for the challenge. Live review sends extracted text as stored (the app cannot redact it for you), plus the confirmed checklist and its source quotes. It excludes filenames, original files, and the full job description. API quotas and provider processing apply. Job and CV records still stay in the existing local database; this release does not save review results after refresh.
+1. The candidate library extracts text once and stores it with the original on the local computer.
+2. A recruiter confirms a job-specific checklist. The app uses that saved checklist rather than asking the model to reinterpret the role for every person.
+3. For each selected, readable CV, Gemini receives the extracted text and checklist and returns a structured judgment per criterion: **Demonstrated**, **Needs clarification**, or **Not shown**. The prompt asks for equivalent wording, direct evidence, exact scope, and no credit for keywords alone, vague claims, or a course in place of hands-on work or a required credential.
+4. Python checks that each criterion was assessed exactly once and verifies quotes against the extracted CV text. An unsupported quote cannot support a **Demonstrated** label. Required items determine the suggested shortlist; a preferred gap does not block it. A shortlist requires at least one confirmed required criterion. A human checks both the evidence and the recommendation.
+5. Failed requests and unreadable files go to **Needs review** without a match judgment. Reports are not saved after refresh.
 
-The **suggested shortlist** requires at least one Required item and direct quoted evidence for all Required items. Missing preferred items do not block it. Weak evidence, unsupported quotes, and scans go to **Needs review**. This prototype does not reject anyone or verify whether a claim is true. Tests exercise the Gemini request with a simulated response, not a billable live call.
+### Privacy, reliability, and limits
 
-### Gemini errors in v4.1
+- Importing and viewing CVs, manual job setup, and the offline challenge demo do not call an AI provider. Gemini job suggestions send the job description only. The live shortlist sends the saved extracted CV text and confirmed checklist with source quotes. It does not send attachment bytes, filenames, or the full job description. The extracted text itself may contain identifiers, so use fictional CVs for this demo.
+- Live testing used the Gemini API free tier. Both earlier readable sample CVs worked in separate live runs on Windows, and one attempt explicitly returned HTTP 503 (service unavailable). A 503 is not proof of a free-tier quota limit. The app retries selected temporary errors with a short delay, counts only completed assessments, and displays a safe error code when available. See [Google's Gemini troubleshooting guide](https://aistudio.google.com/docs/troubleshooting).
+- The offline report is a repeatable reference demonstration, not a model benchmark. Quotes show what a person wrote; they do not independently establish truth, experience, or current certification. The model can misunderstand context or show inconsistency across paraphrases. Do not use this prototype for unattended hiring decisions.
+- The app runs on localhost and stores original documents and text in an unencrypted SQLite database. This prototype is not intended for public hosting or multi-user recruiting. The sample data and employer are fictional.
 
-The live review retries selected temporary service or connection errors up to twice. Limits and persistent request or service failures can stop the batch. Expand a failed CV row to see the status code, where available; the app does not display the raw provider message. Only successfully assessed CVs are counted as assessed. The no-key demo still works.
+### Project files and checks
+
+- `app.py`, `index.html`: local Python HTTP server and browser interface.
+- `candidate_library.py`, `job_workspace.py`, `shortlist.py`: ingestion, saved criteria, and evidence validation and display data.
+- `challenge/`: sample role (PDF and plain text), five full PDF CVs, the fixed evidence reference, and a walkthrough.
+- `python -m unittest -v`: local tests for imports, the job workspace, review, Gemini errors with simulated responses, and sample references. The five-CV live run is not independently verified.

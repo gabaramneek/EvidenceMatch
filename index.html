@@ -3,11 +3,31 @@
 :root{font:16px/1.5 system-ui;color:#142845;background:#edf3f7}*{box-sizing:border-box}body{margin:0}main{max-width:1120px;margin:auto;padding:28px 22px 60px}header{background:#142845;color:white;border-radius:20px;padding:32px 36px}header p{max-width:620px;color:#e4edf7}h1{font-size:clamp(2rem,5vw,3.8rem);line-height:1.1;margin:.3em 0}h2,h3,p{margin:.5em 0}small{font-size:.85rem}.eyebrow{color:#8ce7d4;font-weight:750;letter-spacing:.12em}section,article{background:#fff;border:1px solid #d8e3eb;border-radius:14px;padding:20px;margin-top:16px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.card{background:#f2f6fa;border-radius:10px;padding:13px;min-width:0}label{font-weight:700}textarea{display:block;width:100%;min-height:115px;border:1px solid #a6b9cc;border-radius:8px;padding:10px;font:inherit;margin:4px 0 12px}button{border:1px solid #1a5a56;border-radius:8px;background:#155a52;color:white;font:inherit;font-weight:700;padding:10px 14px;margin:5px 8px 5px 0;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}.secondary{color:#163953;background:white;border-color:#a6b9cc}button:focus-visible,textarea:focus-visible{outline:3px solid #007c70;outline-offset:2px}.badge{font-weight:700;font-size:.85rem;display:inline-block;border-radius:50px;padding:3px 8px;background:#e3ebf4}.good{background:#d1f4e4;color:#0c503a}.warn{background:#ffedc5;color:#604000}.muted{color:#4b6179}.note{border-left:3px solid #a8b9c8;padding-left:10px;overflow-wrap:anywhere}details{margin:10px 0}summary{font-weight:650;cursor:pointer}.error{color:#8a2424}input[type=file]{max-width:100%}@media(max-width:660px){.grid{grid-template-columns:1fr}main{padding:12px}header{padding:22px}}
 .records{list-style:none;padding:0}.records li{margin:.65em 0}.records strong{overflow-wrap:anywhere;margin-right:8px}.original-link{display:inline-block;padding:8px;margin-right:5px;color:#155a52}#preview-text{white-space:pre-wrap;overflow-wrap:anywhere;max-height:400px;overflow:auto}
 .job-title-field{display:block;width:100%;max-width:580px;font:inherit;padding:9px;border:1px solid #a6b9cc;border-radius:8px;margin:4px 0 12px}select{font:inherit;padding:8px;border:1px solid #a6b9cc;border-radius:8px;margin:6px}.criterion{margin:10px 0}fieldset{border:0;padding:0;margin:0}legend{font-weight:700}.job-quote{min-height:62px;margin-top:8px}
+
+[hidden]{display:none!important}
+:root{color:#182d47;background:#eef3f7}
+header{padding:25px 30px;border-radius:16px}header h1{font-size:clamp(2rem,4.2vw,3.1rem);letter-spacing:-.05em}header p{margin:0}.eyebrow{font-size:.73rem}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:13px}
+.steps button{margin:0;text-align:left;color:#34506b;background:#fff;border:1px solid #d2e0ea;font-size:.95rem;padding:12px}
+.steps span{font-size:.69rem;margin-right:4px;color:#527086}.steps button[aria-current]{background:#145a54;color:white;border-color:#145a54}.steps button[aria-current] span{color:#c4f9e9}
+.view{padding:20px 24px}.view>h2{margin:0}.step-title{border-top:1px solid #dbe7ed;padding-top:15px;margin-top:22px}.demo-banner{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#ecf9f5;border:1px solid #cee8df;padding:10px 14px;border-radius:10px;margin:12px 0}.demo-banner p{margin:0}.demo-banner button{margin-right:0;white-space:nowrap}.advanced{color:#45617a;margin:16px 4px}.auxiliary{color:#45617a}.auxiliary summary{font-size:.9rem}.view p:empty{display:none}
+@media(max-width:650px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.view{padding:16px}.demo-banner{align-items:start;flex-direction:column}.steps button{font-size:.88rem}}
 </style>
-<main><header><div class="eyebrow">RECRUITMENT REVIEW WORKBENCH</div><h1>EvidenceMatch</h1><p>See what a CV actually demonstrates against a job description. Compare hands-on examples, vague claims, and missing requirements without relying on keyword counts.</p><button id="demo">Load rotating equipment demo</button></header>
-<section aria-labelledby="library-title">
+<main>
+<header>
+<div class="eyebrow">RECRUITMENT REVIEW</div>
+<h1>EvidenceMatch</h1>
+<p>See the CV evidence behind each match.</p>
+</header>
+<nav class="steps" aria-label="EvidenceMatch workspace">
+<button type="button" data-page="library" aria-controls="view-library" aria-current="page"><span>01</span> Candidate Library</button>
+<button type="button" data-page="jobs" aria-controls="view-jobs"><span>02</span> Job Workspace</button>
+<button type="button" data-page="shortlist" aria-controls="view-shortlist"><span>03</span> Shortlist</button>
+<button type="button" data-page="final" aria-controls="view-final"><span>04</span> Final Test</button>
+</nav>
+<section aria-labelledby="library-title" id="view-library" class="view">
 <h2 id="library-title">Candidate Library</h2>
-<p>Import up to 10 PDF or Word (.docx) CVs at a time, up to 5 MiB each. Originals and extracted text stay in this app’s local database. This step does not use AI.</p>
+<p>Upload PDF or Word CVs. Files stay local during import.</p>
 <form id="import-cv"><label for="bulk">Choose CV files</label><br><input type="file" id="bulk" multiple accept=".pdf,.docx"><br><button id="import-button" type="submit">Import CVs</button></form>
 <p id="library-status" role="status" aria-live="polite"></p>
 <ul id="import-results"></ul>
@@ -16,57 +36,74 @@
 <h3 id="preview-title"></h3><p id="preview-note" class="muted"></p><pre id="preview-text"></pre>
 </article>
 </section>
-<section aria-labelledby="jobs-title">
+<section aria-labelledby="jobs-title" id="view-jobs" class="view" hidden>
 <h2 id="jobs-title">Job Workspace</h2>
-<p>Write the job description, define the requirements, and confirm the checklist before matching candidates.</p>
+<p class="muted">Set and confirm the criteria for a role.</p>
+<div id="job-editor-home"><div id="job-editor">
 <label for="workspace-saved">Saved job</label>
 <select id="workspace-saved"><option value="">New job</option></select>
-<button id="workspace-sample" class="secondary" type="button">Load fictional example</button>
+<button id="workspace-sample" class="secondary" type="button">Load challenge job</button>
 <p id="workspace-state" class="muted"></p>
 <label for="workspace-title">Job title</label>
 <input id="workspace-title" class="job-title-field" maxlength="150" placeholder="e.g. Rotating Equipment Engineer">
 <label for="workspace-description">Job description</label>
 <textarea id="workspace-description" maxlength="20000" placeholder="Paste the job description here."></textarea>
 <div class="card">
-<h3>Optional: suggest criteria with Gemini</h3>
+<h3>Suggest criteria with Gemini</h3>
 <p id="workspace-model" class="muted"></p>
 <label><input id="workspace-permission" type="checkbox"> Send this job description to Google Gemini. No CVs are sent.</label><br>
 <button id="workspace-suggest" type="button">Suggest checklist</button>
 </div>
 <h3>Review criteria</h3>
-<p>Classify each item as required or preferred before confirming. Exact source quotes are checked against the job description.</p>
+<p>Confirm what’s required and what’s preferred.</p>
 <div id="workspace-criteria"></div>
-<button id="workspace-add" class="secondary" type="button">Add criterion manually</button>
+<button id="workspace-add" class="secondary" type="button">Add criterion</button>
 <button id="workspace-draft" class="secondary" type="button">Save draft</button>
 <button id="workspace-confirm" type="button">Confirm checklist</button>
 <p id="workspace-message" role="status" aria-live="polite"></p>
+</div></div>
+<button type="button" data-go="final" class="secondary">Open Final Test</button>
 </section>
-<section aria-labelledby="pool-title" id="pool">
-<h2 id="pool-title">Candidate Shortlist &amp; Review</h2>
-<p>Start with a confirmed checklist. This screen shows what each CV supports; a recruiter decides what to do next.</p>
-<div class="card">
-<h3>Try the fictional demo</h3>
-<p>See three fictional CVs without importing anything or using an API key. The evidence and results are prewritten.</p>
+<section aria-labelledby="shortlist-title" id="view-shortlist" class="view" hidden>
+<h2 id="shortlist-title">Shortlist</h2>
+<div id="shortlist-result-home"></div>
+<p id="shortlist-empty" class="muted">No results yet. Run a review in Final Test.</p>
+<button type="button" class="secondary" data-go="final">Open Final Test</button>
+</section>
+<section aria-labelledby="pool-title" id="view-final" class="view" hidden>
+<h2 id="pool-title">Final Test</h2>
+<div class="demo-banner">
+ <div><strong>Challenge demo</strong><p class="muted">Five fictional CVs. No API key needed.</p><a href="/challenge/job-description" class="original-link">Download sample job description</a></div>
+ <button type="button" id="challenge-demo">Run challenge demo</button>
+</div>
+<h3 class="step-title">1. Set the job and confirm the checklist</h3>
+<div id="final-job-editor"></div>
+<h3 class="step-title">2. Select CVs and run a review</h3>
+<div id="pool" aria-label="Candidate Shortlist &amp; Review">
+<details class="auxiliary"><summary>Earlier sample demos</summary>
 <button type="button" id="pool-demo">Run offline demo</button>
 <button type="button" class="secondary" id="pool-demo-cert">Try with mandatory certification</button>
-</div>
-<h3>Review saved CVs with Gemini</h3>
-<p>Select a confirmed job and the CVs you want to review. The app sends the saved extracted text as-is, so check it in Candidate Library first. For the challenge, use fictional CVs only.</p>
+</details>
 <label for="pool-job">Confirmed job</label>
 <select id="pool-job"><option value="">Select a confirmed job</option></select>
 <button type="button" class="secondary" id="pool-refresh">Refresh jobs and CVs</button>
 <div id="pool-checklist" class="muted"></div>
 <div id="pool-candidates"></div>
-<label><input id="pool-permission" type="checkbox" disabled> I approve sending the selected readable CV text and confirmed checklist to Google Gemini. The app does not send original files or filenames.</label><br>
+<label><input id="pool-permission" type="checkbox" disabled> Send selected CV text and the confirmed checklist to Gemini. Use fictional CVs for this demo.</label><br>
 <button type="button" id="pool-run" disabled>Review selected CVs</button>
 <button type="button" class="secondary" id="pool-stop" hidden>Stop after current CV</button>
 <p id="pool-status" role="status" aria-live="polite"></p>
-<div id="pool-results" aria-label="Candidate review results"></div>
+</div>
+<div id="final-result-home"><div id="pool-results" aria-label="Candidate review results"></div></div>
+<button type="button" class="secondary" data-go="shortlist">Open Shortlist</button>
 </section>
+<details class="advanced"><summary>Advanced: original prototype</summary>
+<button type="button" class="secondary" id="demo">Load original example</button>
 <section><h2>Original matching demo</h2><p>This separate demo uses pasted CV text instead of the saved library.</p><label for="job">Job description</label><textarea id="job" maxlength="12000" placeholder="Paste the job description, with must-haves and preferred qualifications."></textarea><div class="grid"><div><label for="cv0">Candidate A</label><textarea id="cv0" maxlength="16000" placeholder="Paste a redacted CV"></textarea><input type="file" id="file0" accept=".txt,.md,text/plain" aria-label="Upload Candidate A text CV"></div><div><label for="cv1">Candidate B (optional)</label><textarea id="cv1" maxlength="16000" placeholder="Paste another redacted CV to compare"></textarea><input type="file" id="file1" accept=".txt,.md,text/plain" aria-label="Upload Candidate B text CV"></div></div>
 <details><summary>Optional: Official certificate syllabus</summary><label for="notes">Paste the issuer’s URL and relevant syllabus excerpt</label><textarea id="notes" maxlength="8000" placeholder="The syllabus can support curriculum overlap, not hands-on experience or completion."></textarea></details>
 <p id="config" class="muted"></p><label><input id="permission" type="checkbox"> I have permission to send these redacted texts to the AI provider.</label><br><button id="run">Analyze with AI</button><button class="secondary" id="clear">Clear inputs</button><p id="state" role="status" aria-live="polite"></p></section>
 <div id="report" aria-label="Evidence report"></div>
+</details>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -200,7 +237,7 @@ async function updateJobList(){
  for(const record of jobConfig.jobs)add(sel,'option',record.title+' · '+(record.state==='confirmed'?'Confirmed':'Draft')).value=record.id;
  sel.value=activeJob??'';
  syncPoolJobs(jobConfig.jobs);
- job('model').textContent=jobConfig.gemini_configured?'Configured model: '+jobConfig.model+'. Use fictional or public job descriptions.':'No Gemini API key configured. You can add, save and confirm criteria manually.';
+ job('model').textContent=jobConfig.gemini_configured?'Configured model: '+jobConfig.model+'. Use fictional or public text.':'No Gemini API key configured. You can add, save and confirm criteria manually.';
  job('suggest').disabled=!jobConfig.gemini_configured||busyJob;
 }
 function lockJob(value){busyJob=value;
@@ -209,7 +246,7 @@ function lockJob(value){busyJob=value;
  job('suggest').disabled=value||!jobConfig?.gemini_configured;
 }
 job('saved').onchange=async()=>{const id=job('saved').value;if(dirtyJob&&!confirm('Discard the unsaved edits to this job?')){job('saved').value=activeJob??'';return}try{loadJob(id?await dataRequest('/jobs/'+id):{});noticeJob('')}catch(e){job('saved').value=activeJob??'';noticeJob(e.message,true)}};
-job('sample').onclick=()=>{if(!jobConfig||dirtyJob&&!confirm('Replace unsaved edits with the fictional example?'))return;loadJob(jobConfig.sample);jobDirty();noticeJob('Fictional job loaded. Try Gemini or add your own criteria.')};
+job('sample').onclick=async()=>{if(busyJob||(dirtyJob&&!confirm('Replace unsaved edits with the challenge job?')))return;lockJob(true);try{loadJob(await dataRequest('/challenge/job'));jobDirty();noticeJob('Challenge job loaded. Check and confirm the criteria.')}catch(e){noticeJob(e.message,true)}finally{lockJob(false)}};
 job('add').onclick=()=>{addCriterion();jobDirty()};
 job('suggest').onclick=async()=>{
  if(!job('description').value.trim()){noticeJob('Paste a job description first.',true);return}
@@ -229,7 +266,7 @@ async function saveWorkspace(state){
  lockJob(true);
  try{
   const d=await dataRequest('/jobs/save',{id:activeJob,title:job('title').value,description:job('description').value,criteria:collectCriteria(),state});
-  loadJob(d);await updateJobList();noticeJob(state==='confirmed'?'Checklist confirmed and saved. No candidates were scored. Choose this job below to run a review.':'Draft saved locally.');
+  loadJob(d);await updateJobList();noticeJob(state==='confirmed'?'Checklist saved. Ready to review.':'Draft saved locally.');
   if(state==='confirmed'&&!poolBusy){pool('job').value=d.id;await loadPool();}
  }catch(e){noticeJob(e.message,true)}finally{lockJob(false)}
 }
@@ -244,6 +281,7 @@ function poolButtons(){
  pool('permission').disabled=!canRun;
  pool('run').disabled=!canRun||!pool('permission').checked||!boxes.some(e=>e.checked);
  for(const id of ['job','refresh','demo','demo-cert'])pool(id).disabled=poolBusy;
+ $('challenge-demo').disabled=poolBusy;
  for(const e of boxes)e.disabled=poolBusy;
  pool('stop').hidden=!poolBusy;
 }
@@ -258,7 +296,8 @@ function showPool(title,results,mode,criteria){
   if(!list.length)add(region,'p',lane==='shortlist'?(results.some(r=>r.assessments.length)?'No assessed CV demonstrated all required items.':'No CV was assessed, so no shortlist was generated.'):'No CV needs extra review in this run.','muted');
   for(const r of list){
    const detail=add(region,'details');add(detail,'summary',r.name);add(detail,'p',r.note,'muted');
-   if(r.id){const a=add(detail,'a','Download original CV','original-link');a.href='/library/'+r.id+'/original';}
+   if(r.id||r.sample_filename){const a=add(detail,'a','Download CV','original-link');a.href=r.id?'/library/'+r.id+'/original':'/challenge/cv/'+encodeURIComponent(r.sample_filename);}
+   if(Number.isInteger(r.keyword_hits))add(detail,'p','Keyword baseline: '+r.keyword_hits+' of '+r.keyword_total+' phrases.','muted');
    for(const a of r.assessments){
     const item=add(detail,'div','','criterion');
     add(item,'strong',(a.level==='required'?'Required: ':'Preferred: ')+a.criterion);
@@ -291,7 +330,7 @@ async function loadPool(){
   }
   const scanned=data.documents.length-candidates.children.length;
   if(scanned)add(candidates,'p',scanned+' unreadable or incomplete CV(s) will appear in Needs review without being sent.','muted');
-  poolStatus(!data.gemini_configured?'Gemini is not configured. Use the offline demo or restart with your Gemini key.':candidates.children.length?'Select up to 20 readable CVs per run.':'No readable CVs. Check Candidate Library for the original files.');
+  poolStatus(!data.gemini_configured?'Gemini is not configured. Use the offline demo or restart with your Gemini key.':candidates.children.length?'Select up to 20 CVs.':'No readable CVs. Check Candidate Library for the original files.');
   if(!candidates.children.length)showPool(data.job.title,data.documents.map(doc=>({id:doc.id,name:doc.name,lane:'review',note:doc.note,assessments:[]})),'Local document checks only. No CV text was sent.');
  }catch(e){if(rev===poolRequest)poolStatus(e.message,true)}finally{if(rev===poolRequest)poolButtons()}
 }
@@ -317,6 +356,19 @@ for(const [id,path] of [['demo','/shortlist/demo'],['demo-cert','/shortlist/demo
   }catch(e){if(token===poolRequest)poolStatus(e.message,true)}
  };
 }
+$('challenge-demo').onclick=async()=>{
+ const token=++poolRequest;
+ // Do not leave a previously loaded live workspace in a partial state.
+ if(!poolData&&pool('job').value){pool('job').value='';poolButtons()}
+ pool('results').replaceChildren();poolStatus('Loading five example results…');
+ try{
+  const demo=await dataRequest('/challenge/demo');if(token!==poolRequest||poolBusy)return;
+  showPool(demo.title,demo.results,'Offline challenge demo: prewritten reference labels, not live AI.',demo.criteria);
+  poolStatus('Demo ready. No data was sent.');
+  if(activePage==='final'){const h=pool('results').querySelector('h3');h.tabIndex=-1;h.focus();h.scrollIntoView({block:'start'});}
+ }catch(e){if(token===poolRequest)poolStatus(e.message,true)}
+};
+
 pool('run').onclick=async()=>{
  const ids=[...pool('candidates').querySelectorAll('input:checked')].map(e=>Number(e.value));
  if(!poolData||poolBusy||!pool('permission').checked||!ids.length)return;
@@ -347,6 +399,26 @@ pool('run').onclick=async()=>{
   poolStatus('Assessed '+assessed+' of '+ids.length+' selected CVs.'+(failures?' '+failures+' returned an error; expand the CV for details.':'')+(poolStop&&processed<ids.length?' The remaining CVs were not sent.':''),failures>0);
  }finally{poolBusy=false;pool('permission').checked=false;poolButtons()}
 };
+
+
+const pages=['library','jobs','shortlist','final'];
+let activePage='library';
+function updateShortlistEmpty(){ $('shortlist-empty').hidden=$('pool-results').children.length>0; }
+function activatePage(name,moveFocus=true){
+ if(!pages.includes(name))name='library';
+ activePage=name;
+ $(name==='final'?'final-job-editor':'job-editor-home').append($('job-editor'));
+ $(name==='shortlist'?'shortlist-result-home':'final-result-home').append($('pool-results'));
+ for(const id of pages)$('view-'+id).hidden=id!==name;
+ for(const el of document.querySelectorAll('[data-page]')){
+  if(el.dataset.page===name)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current');
+ }
+ updateShortlistEmpty();
+ if(moveFocus){const heading=$('view-'+name).querySelector('h2');heading.tabIndex=-1;heading.focus();heading.scrollIntoView({block:'nearest'})}
+}
+for(const b of document.querySelectorAll('[data-page],[data-go]'))b.onclick=()=>activatePage(b.dataset.page||b.dataset.go);
+new MutationObserver(updateShortlistEmpty).observe($('pool-results'),{childList:true});
+activatePage('library',false);
 
 job('suggest').disabled=true;updateJobList().catch(e=>noticeJob(e.message,true));
 </script></html>

@@ -179,3 +179,25 @@ def demo(require_certificate=False):
         results.append(candidate_result({"name":name},validate(raw,criteria,cv)))
     results.append(candidate_result({"name":"Sample C · Image-only scan"},issue="No readable text. Review the original; no assessment was made."))
     return {"title":"Rotating Equipment Engineer","criteria":criteria,"results":results}
+
+CHALLENGE_DIR = Path(__file__).with_name("challenge")
+
+def challenge_job():
+    return json.loads((CHALLENGE_DIR/"job.json").read_text(encoding="utf-8"))
+
+def challenge_demo():
+    """Prewritten human reference labels matched to the actual bundled PDFs."""
+    job = challenge_job()
+    results = []
+    for ref in json.loads((CHALLENGE_DIR/"reference.json").read_text(encoding="utf-8")):
+        cv,status,note=library.extract(".pdf",(CHALLENGE_DIR/"cvs"/ref["file"]).read_bytes())
+        if status != "ready":
+            results.append(candidate_result(ref,issue=note))
+            continue
+        checked=validate(ref,job["criteria"],cv)
+        result=candidate_result(ref,checked)
+        result["sample_filename"]=ref["file"]
+        result["keyword_hits"]=sum(term.casefold() in cv.casefold() for term in job["baseline_terms"])
+        result["keyword_total"]=len(job["baseline_terms"])
+        results.append(result)
+    return {"title":job["title"],"criteria":job["criteria"],"results":results}

@@ -1,0 +1,29 @@
+Rotating Equipment Engineer
+Asterford Process Systems (fictional employer)
+Vadodara, Gujarat, India | Full-time | On-site
+
+About the role
+Join the plant reliability team supporting a continuous-process manufacturing site. You will help keep centrifugal pumps and steam turbines available, investigate recurring equipment faults, and translate inspection and measurement findings into practical maintenance work. The role reports to the Plant Reliability Manager and works with operations, maintenance, safety and specialist contractors.
+
+What you will do
+- Review equipment condition trends and investigate abnormal readings or repeat failures.
+- Collect or interpret field measurements and connect them to issues such as bearing damage, misalignment or imbalance.
+- Plan inspections and repair work with operations and maintenance. Prepare job scopes and spares requirements for outages.
+- Verify equipment condition after repair, document the findings, and communicate follow-up actions.
+- Update the maintenance history so the next shift can understand the fault, the work performed, and what to monitor.
+
+Required qualifications
+- Bachelor's degree in Mechanical Engineering or an equivalent mechanical engineering degree.
+- At least three years of hands-on maintenance or reliability work on industrial pumps or turbines.
+- Hands-on vibration diagnosis on pumps or turbines, with a concrete example of a fault personally diagnosed from measurements.
+- Current vibration analyst Category II certification under ISO 18436-2.
+
+Preferred qualifications
+- Experience recording work orders or equipment history in SAP PM.
+- Experience planning or coordinating plant shutdown maintenance.
+
+Working arrangements
+The position is primarily plant-based. Occasional outage support outside normal hours is part of the role. The team provides site induction and role-specific safety training.
+
+How to apply
+Share your CV and one brief example of an equipment fault you personally investigated. In the example, describe the asset, the measurements you used, and what action followed. If shortlisted for interview, be ready to discuss your certification and your role in the investigation.

@@ -1,0 +1,42 @@
+{
+  "title": "Rotating Equipment Engineer",
+  "description": "Rotating Equipment Engineer\nAsterford Process Systems (fictional employer)\nVadodara, Gujarat, India | Full-time | On-site\n\nAbout the role\nJoin the plant reliability team supporting a continuous-process manufacturing site. You will help keep centrifugal pumps and steam turbines available, investigate recurring equipment faults, and translate inspection and measurement findings into practical maintenance work. The role reports to the Plant Reliability Manager and works with operations, maintenance, safety and specialist contractors.\n\nWhat you will do\n- Review equipment condition trends and investigate abnormal readings or repeat failures.\n- Collect or interpret field measurements and connect them to issues such as bearing damage, misalignment or imbalance.\n- Plan inspections and repair work with operations and maintenance. Prepare job scopes and spares requirements for outages.\n- Verify equipment condition after repair, document the findings, and communicate follow-up actions.\n- Update the maintenance history so the next shift can understand the fault, the work performed, and what to monitor.\n\nRequired qualifications\n- Bachelor's degree in Mechanical Engineering or an equivalent mechanical engineering degree.\n- At least three years of hands-on maintenance or reliability work on industrial pumps or turbines.\n- Hands-on vibration diagnosis on pumps or turbines, with a concrete example of a fault personally diagnosed from measurements.\n- Current vibration analyst Category II certification under ISO 18436-2.\n\nPreferred qualifications\n- Experience recording work orders or equipment history in SAP PM.\n- Experience planning or coordinating plant shutdown maintenance.\n\nWorking arrangements\nThe position is primarily plant-based. Occasional outage support outside normal hours is part of the role. The team provides site induction and role-specific safety training.\n\nHow to apply\nShare your CV and one brief example of an equipment fault you personally investigated. In the example, describe the asset, the measurements you used, and what action followed. If shortlisted for interview, be ready to discuss your certification and your role in the investigation.",
+  "criteria": [
+    {
+      "criterion": "Mechanical engineering degree",
+      "level": "required",
+      "quote": "Bachelor's degree in Mechanical Engineering or an equivalent mechanical engineering degree."
+    },
+    {
+      "criterion": "Three years of hands-on industrial pump or turbine maintenance or reliability work",
+      "level": "required",
+      "quote": "At least three years of hands-on maintenance or reliability work on industrial pumps or turbines."
+    },
+    {
+      "criterion": "Personally diagnosed a pump or turbine fault from vibration measurements",
+      "level": "required",
+      "quote": "Hands-on vibration diagnosis on pumps or turbines, with a concrete example of a fault personally diagnosed from measurements."
+    },
+    {
+      "criterion": "Current ISO 18436-2 Category II vibration analyst certification",
+      "level": "required",
+      "quote": "Current vibration analyst Category II certification under ISO 18436-2."
+    },
+    {
+      "criterion": "SAP PM equipment history or work orders",
+      "level": "preferred",
+      "quote": "Experience recording work orders or equipment history in SAP PM."
+    },
+    {
+      "criterion": "Plant shutdown planning or coordination",
+      "level": "preferred",
+      "quote": "Experience planning or coordinating plant shutdown maintenance."
+    }
+  ],
+  "baseline_terms": [
+    "mechanical engineering",
+    "rotating equipment maintenance",
+    "vibration analysis",
+    "iso 18436-2 category ii"
+  ]
+}

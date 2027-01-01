@@ -103,6 +103,17 @@ class ShortlistTests(unittest.TestCase):
                 self.assertNotIn("private details",str(error.exception))
                 self.assertEqual(http.call_count,calls)
 
+    def test_challenge_reference_and_keyword_counterexample(self):
+        demo=s.challenge_demo()
+        ref={r["name"]:r for r in demo["results"]}
+        self.assertEqual(len(ref),5)
+        self.assertEqual({n for n,r in ref.items() if r["lane"]=="shortlist"},{"Nisha Rao","Kabir Shah"})
+        self.assertEqual((ref["Dev Mehra"]["keyword_hits"],ref["Nisha Rao"]["keyword_hits"]),(4,2))
+        for r in ref.values():
+            self.assertEqual(len(r["assessments"]),6)
+            self.assertTrue(all(x["reason"]!="No usable exact passage supported this assessment." for x in r["assessments"]))
+        self.assertEqual(s.challenge_job()["criteria"],jobs.parse_criteria(s.challenge_job()["criteria"],s.challenge_job()["description"],confirmed=True))
+
     def test_http_routes(self):
         server=ThreadingHTTPServer(("127.0.0.1",0),app.Handler)
         thread=threading.Thread(target=server.serve_forever,kwargs={"poll_interval":.01},daemon=True)
@@ -111,9 +122,16 @@ class ShortlistTests(unittest.TestCase):
         def req(path,data=None):
             q=urllib.request.Request(base+path,data=None if data is None else json.dumps(data).encode(),headers={"Content-Type":"application/json"})
             with urllib.request.urlopen(q) as r:
-                return r.read() if path=="/" else json.load(r)
+                return r.read() if path=="/" or path.startswith("/challenge/cv/") or path=="/challenge/job-description" else json.load(r)
         try:
-            self.assertIn(b"Candidate Shortlist &amp; Review",req("/"))
+            page=req("/")
+            self.assertIn(b"Candidate Shortlist &amp; Review",page)
+            for tab in (b"view-library",b"view-jobs",b"view-shortlist",b"view-final"):
+                self.assertIn(tab,page)
+            self.assertEqual(len(req("/challenge/demo")["results"]),5)
+            self.assertEqual(len(req("/challenge/job")["criteria"]),6)
+            self.assertTrue(req("/challenge/job-description").startswith(b"%PDF-"))
+            self.assertTrue(req("/challenge/cv/B-Nisha-Rao.pdf").startswith(b"%PDF-"))
             self.assertEqual(req("/shortlist/demo")["results"][0]["lane"],"shortlist")
             self.assertEqual(req("/shortlist/demo-with-certificate")["results"][0]["lane"],"review")
             loaded=req("/shortlist/job/"+str(self.job["id"]))

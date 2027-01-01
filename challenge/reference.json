@@ -1,0 +1,242 @@
+[
+  {
+    "file": "A-Dev-Mehra.pdf",
+    "name": "Dev Mehra",
+    "assessments": [
+      {
+        "index": 0,
+        "status": "Demonstrated",
+        "quote": "B.E., Mechanical Engineering",
+        "reason": "The CV lists a mechanical engineering degree.",
+        "follow_up": ""
+      },
+      {
+        "index": 1,
+        "status": "Needs clarification",
+        "quote": "Created preventive routes and tracked overdue tasks",
+        "reason": "Several years of planning are shown, but not three years performing pump or turbine maintenance.",
+        "follow_up": "What work did you personally perform on the assets, and for how long?"
+      },
+      {
+        "index": 2,
+        "status": "Needs clarification",
+        "quote": "Compiled reports from a vibration analyst",
+        "reason": "Handling reports does not show personal diagnosis from measurements.",
+        "follow_up": "Describe a pump or turbine fault you personally diagnosed."
+      },
+      {
+        "index": 3,
+        "status": "Not shown",
+        "quote": "no certification awarded",
+        "reason": "A preparation course is not the required credential.",
+        "follow_up": "Do you hold the stated certification?"
+      },
+      {
+        "index": 4,
+        "status": "Demonstrated",
+        "quote": "Logged SAP PM work orders and updated equipment history.",
+        "reason": "Shows direct SAP PM recording.",
+        "follow_up": ""
+      },
+      {
+        "index": 5,
+        "status": "Demonstrated",
+        "quote": "Coordinated shutdown maintenance work packs",
+        "reason": "Shows an active role in shutdown coordination.",
+        "follow_up": ""
+      }
+    ]
+  },
+  {
+    "file": "B-Nisha-Rao.pdf",
+    "name": "Nisha Rao",
+    "assessments": [
+      {
+        "index": 0,
+        "status": "Demonstrated",
+        "quote": "B.E., Mechanical Engineering",
+        "reason": "The CV lists a mechanical engineering degree.",
+        "follow_up": ""
+      },
+      {
+        "index": 1,
+        "status": "Demonstrated",
+        "quote": "Maintained centrifugal pumps and steam turbines on site from Jan 2022 to present.",
+        "reason": "The dated role shows over three years of hands-on maintenance on these assets.",
+        "follow_up": ""
+      },
+      {
+        "index": 2,
+        "status": "Demonstrated",
+        "quote": "Used FFT spectra and acceleration readings to diagnose a drive-end bearing defect",
+        "reason": "The candidate describes diagnosing a specific pump defect using measurements, even without saying vibration analysis.",
+        "follow_up": ""
+      },
+      {
+        "index": 3,
+        "status": "Demonstrated",
+        "quote": "ISO 18436-2 Category II vibration analyst certification, valid through June 2028.",
+        "reason": "The required credential and validity are stated; verify with the issuer before relying on them.",
+        "follow_up": ""
+      },
+      {
+        "index": 4,
+        "status": "Not shown",
+        "quote": "Recorded inspection and repair history in IBM Maximo.",
+        "reason": "Maximo is relevant CMMS experience but not the preferred SAP PM tool.",
+        "follow_up": "Have you used SAP PM as well?"
+      },
+      {
+        "index": 5,
+        "status": "Demonstrated",
+        "quote": "Led pump strip-down and recommissioning work during the 2025 unit outage.",
+        "reason": "Leading outage work demonstrates shutdown coordination.",
+        "follow_up": ""
+      }
+    ]
+  },
+  {
+    "file": "C-Kabir-Shah.pdf",
+    "name": "Kabir Shah",
+    "assessments": [
+      {
+        "index": 0,
+        "status": "Demonstrated",
+        "quote": "B.Tech., Mechanical Engineering",
+        "reason": "The CV lists a mechanical engineering degree.",
+        "follow_up": ""
+      },
+      {
+        "index": 1,
+        "status": "Demonstrated",
+        "quote": "Led hands-on pump and turbine maintenance from Jan 2021 to present.",
+        "reason": "The dated entry describes more than three years of hands-on work.",
+        "follow_up": ""
+      },
+      {
+        "index": 2,
+        "status": "Demonstrated",
+        "quote": "Diagnosed pump coupling misalignment from axial readings",
+        "reason": "The diagnosis is tied to pump vibration readings and a specific fault.",
+        "follow_up": ""
+      },
+      {
+        "index": 3,
+        "status": "Demonstrated",
+        "quote": "ISO 18436-2 Category II vibration analyst certification, valid through December 2028.",
+        "reason": "The required credential and validity are stated; verify with the issuer before relying on them.",
+        "follow_up": ""
+      },
+      {
+        "index": 4,
+        "status": "Demonstrated",
+        "quote": "Maintained SAP PM work orders, notifications and equipment history.",
+        "reason": "Shows the specified records in SAP PM.",
+        "follow_up": ""
+      },
+      {
+        "index": 5,
+        "status": "Demonstrated",
+        "quote": "Planned shutdown maintenance, contractor scopes and post-start checks.",
+        "reason": "Shows planning responsibility for shutdown work.",
+        "follow_up": ""
+      }
+    ]
+  },
+  {
+    "file": "D-Aditi-Kulkarni.pdf",
+    "name": "Aditi Kulkarni",
+    "assessments": [
+      {
+        "index": 0,
+        "status": "Demonstrated",
+        "quote": "B.E., Mechanical Engineering",
+        "reason": "The CV lists a mechanical engineering degree.",
+        "follow_up": ""
+      },
+      {
+        "index": 1,
+        "status": "Demonstrated",
+        "quote": "Performed hands-on maintenance on industrial pumps from Jan 2020 to present.",
+        "reason": "The dated role shows more than three years of qualifying work.",
+        "follow_up": ""
+      },
+      {
+        "index": 2,
+        "status": "Demonstrated",
+        "quote": "Diagnosed pump impeller imbalance using a dominant 1x peak and phase readings.",
+        "reason": "The CV describes a specific diagnosis made from pump measurements.",
+        "follow_up": ""
+      },
+      {
+        "index": 3,
+        "status": "Not shown",
+        "quote": "Vibration fundamentals short course",
+        "reason": "Training is listed, but it does not establish the required Category II credential.",
+        "follow_up": "Do you hold the stated certification?"
+      },
+      {
+        "index": 4,
+        "status": "Demonstrated",
+        "quote": "Maintained SAP PM work orders for corrective repairs",
+        "reason": "Shows direct SAP PM work-order use.",
+        "follow_up": ""
+      },
+      {
+        "index": 5,
+        "status": "Demonstrated",
+        "quote": "Coordinated the 2025 plant shutdown maintenance schedule",
+        "reason": "Shows shutdown coordination.",
+        "follow_up": ""
+      }
+    ]
+  },
+  {
+    "file": "E-Rohan-Das.pdf",
+    "name": "Rohan Das",
+    "assessments": [
+      {
+        "index": 0,
+        "status": "Demonstrated",
+        "quote": "B.Tech., Mechanical Engineering",
+        "reason": "The CV lists a mechanical engineering degree.",
+        "follow_up": ""
+      },
+      {
+        "index": 1,
+        "status": "Not shown",
+        "quote": "industrial ventilation fans",
+        "reason": "The hands-on experience shown is on fans; three years on pumps or turbines are not shown.",
+        "follow_up": "What hands-on pump or turbine work have you done, and for how long?"
+      },
+      {
+        "index": 2,
+        "status": "Not shown",
+        "quote": "did not diagnose pump faults.",
+        "reason": "The fan diagnosis is transferable, but the CV explicitly distinguishes it from hands-on pump diagnosis.",
+        "follow_up": "Have you personally diagnosed a turbine or pump fault in another role?"
+      },
+      {
+        "index": 3,
+        "status": "Demonstrated",
+        "quote": "ISO 18436-2 Category II vibration analyst certification, valid through September 2028.",
+        "reason": "The required credential and validity are stated; verify with the issuer before relying on them.",
+        "follow_up": ""
+      },
+      {
+        "index": 4,
+        "status": "Not shown",
+        "quote": "Opened service tickets in IBM Maximo",
+        "reason": "Maximo experience does not establish SAP PM use.",
+        "follow_up": "Have you used SAP PM?"
+      },
+      {
+        "index": 5,
+        "status": "Not shown",
+        "quote": "",
+        "reason": "Shutdown planning or coordination is not shown.",
+        "follow_up": "Have you coordinated any plant shutdown work?"
+      }
+    ]
+  }
+]

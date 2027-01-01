@@ -113,6 +113,19 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self.local_request():
             return self.j(403,{"error":"Open this app on localhost."})
+        if self.path=="/challenge/job":
+            return self.j(200,shortlist.challenge_job())
+        if self.path=="/challenge/demo":
+            return self.j(200,shortlist.challenge_demo())
+        if self.path=="/challenge/job-description":
+            return self.output(200,(shortlist.CHALLENGE_DIR/"Rotating-Equipment-Engineer.pdf").read_bytes(),"application/pdf","Rotating-Equipment-Engineer.pdf")
+        sample_cv=re.fullmatch(r"/challenge/cv/([A-E]-[A-Za-z-]+\.pdf)",self.path)
+        if sample_cv:
+            name=sample_cv[1]
+            f=shortlist.CHALLENGE_DIR/"cvs"/name
+            if f.is_file():
+                return self.output(200,f.read_bytes(),"application/pdf",name)
+            return self.j(404,{"error":"Fictional CV not found."})
         if self.path in {"/shortlist/demo","/shortlist/demo-with-certificate"}:
             return self.j(200,shortlist.demo(self.path.endswith("-certificate")))
         pool_job=re.fullmatch(r"/shortlist/job/([0-9]{1,10})",self.path)
