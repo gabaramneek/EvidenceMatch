@@ -2,6 +2,7 @@
 <style>
 :root{font:16px/1.5 system-ui;color:#142845;background:#edf3f7}*{box-sizing:border-box}body{margin:0}main{max-width:1120px;margin:auto;padding:28px 22px 60px}header{background:#142845;color:white;border-radius:20px;padding:32px 36px}header p{max-width:620px;color:#e4edf7}h1{font-size:clamp(2rem,5vw,3.8rem);line-height:1.1;margin:.3em 0}h2,h3,p{margin:.5em 0}small{font-size:.85rem}.eyebrow{color:#8ce7d4;font-weight:750;letter-spacing:.12em}section,article{background:#fff;border:1px solid #d8e3eb;border-radius:14px;padding:20px;margin-top:16px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.card{background:#f2f6fa;border-radius:10px;padding:13px;min-width:0}label{font-weight:700}textarea{display:block;width:100%;min-height:115px;border:1px solid #a6b9cc;border-radius:8px;padding:10px;font:inherit;margin:4px 0 12px}button{border:1px solid #1a5a56;border-radius:8px;background:#155a52;color:white;font:inherit;font-weight:700;padding:10px 14px;margin:5px 8px 5px 0;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}.secondary{color:#163953;background:white;border-color:#a6b9cc}button:focus-visible,textarea:focus-visible{outline:3px solid #007c70;outline-offset:2px}.badge{font-weight:700;font-size:.85rem;display:inline-block;border-radius:50px;padding:3px 8px;background:#e3ebf4}.good{background:#d1f4e4;color:#0c503a}.warn{background:#ffedc5;color:#604000}.muted{color:#4b6179}.note{border-left:3px solid #a8b9c8;padding-left:10px;overflow-wrap:anywhere}details{margin:10px 0}summary{font-weight:650;cursor:pointer}.error{color:#8a2424}input[type=file]{max-width:100%}@media(max-width:660px){.grid{grid-template-columns:1fr}main{padding:12px}header{padding:22px}}
 .records{list-style:none;padding:0}.records li{margin:.65em 0}.records strong{overflow-wrap:anywhere;margin-right:8px}.original-link{display:inline-block;padding:8px;margin-right:5px;color:#155a52}#preview-text{white-space:pre-wrap;overflow-wrap:anywhere;max-height:400px;overflow:auto}
+.job-title-field{display:block;width:100%;max-width:580px;font:inherit;padding:9px;border:1px solid #a6b9cc;border-radius:8px;margin:4px 0 12px}select{font:inherit;padding:8px;border:1px solid #a6b9cc;border-radius:8px;margin:6px}.criterion{margin:10px 0}fieldset{border:0;padding:0;margin:0}legend{font-weight:700}.job-quote{min-height:62px;margin-top:8px}
 </style>
 <main><header><div class="eyebrow">RECRUITMENT REVIEW WORKBENCH</div><h1>EvidenceMatch</h1><p>See what a CV actually demonstrates against a job description. Compare hands-on examples, vague claims, and missing requirements without relying on keyword counts.</p><button id="demo">Load rotating equipment demo</button></header>
 <section aria-labelledby="library-title">
@@ -14,6 +15,31 @@
 <article id="library-preview" hidden aria-labelledby="preview-title">
 <h3 id="preview-title"></h3><p id="preview-note" class="muted"></p><pre id="preview-text"></pre>
 </article>
+</section>
+<section aria-labelledby="jobs-title">
+<h2 id="jobs-title">Job Workspace</h2>
+<p>Write the job description, define the requirements, and confirm the checklist before matching candidates.</p>
+<label for="workspace-saved">Saved job</label>
+<select id="workspace-saved"><option value="">New job</option></select>
+<button id="workspace-sample" class="secondary" type="button">Load fictional example</button>
+<p id="workspace-state" class="muted"></p>
+<label for="workspace-title">Job title</label>
+<input id="workspace-title" class="job-title-field" maxlength="150" placeholder="e.g. Rotating Equipment Engineer">
+<label for="workspace-description">Job description</label>
+<textarea id="workspace-description" maxlength="20000" placeholder="Paste the job description here."></textarea>
+<div class="card">
+<h3>Optional: suggest criteria with Gemini</h3>
+<p id="workspace-model" class="muted"></p>
+<label><input id="workspace-permission" type="checkbox"> Send this job description to Google Gemini. No CVs are sent.</label><br>
+<button id="workspace-suggest" type="button">Suggest checklist</button>
+</div>
+<h3>Review criteria</h3>
+<p>Classify each item as required or preferred before confirming. Exact source quotes are checked against the job description.</p>
+<div id="workspace-criteria"></div>
+<button id="workspace-add" class="secondary" type="button">Add criterion manually</button>
+<button id="workspace-draft" class="secondary" type="button">Save draft</button>
+<button id="workspace-confirm" type="button">Confirm checklist</button>
+<p id="workspace-message" role="status" aria-live="polite"></p>
 </section>
 <section><h2>Original matching demo</h2><p>Matching against saved CVs comes in a later stage. The demo below still works as before.</p><label for="job">Job description</label><textarea id="job" maxlength="12000" placeholder="Paste the job description, with must-haves and preferred qualifications."></textarea><div class="grid"><div><label for="cv0">Candidate A</label><textarea id="cv0" maxlength="16000" placeholder="Paste a redacted CV"></textarea><input type="file" id="file0" accept=".txt,.md,text/plain" aria-label="Upload Candidate A text CV"></div><div><label for="cv1">Candidate B (optional)</label><textarea id="cv1" maxlength="16000" placeholder="Paste another redacted CV to compare"></textarea><input type="file" id="file1" accept=".txt,.md,text/plain" aria-label="Upload Candidate B text CV"></div></div>
 <details><summary>Optional: Official certificate syllabus</summary><label for="notes">Paste the issuer’s URL and relevant syllabus excerpt</label><textarea id="notes" maxlength="8000" placeholder="The syllabus can support curriculum overlap, not hands-on experience or completion."></textarea></details>
@@ -120,4 +146,70 @@ $('import-cv').onsubmit=async ev=>{
  }catch(e){libStatus(e.message,true);await refreshLibrary().catch(()=>{});}finally{$('import-button').disabled=false}
 };
 refreshLibrary().catch(e=>libStatus(e.message,true));
+const job=(s)=>$('workspace-'+s);
+let jobConfig=null, activeJob=null, dirtyJob=false, busyJob=false;
+function noticeJob(text,error=false){job('message').textContent=text;job('message').className=error?'error':''}
+function jobDirty(){dirtyJob=true;job('state').textContent='Unsaved changes.'}
+for(const name of ['title','description'])job(name).oninput=jobDirty;
+function addCriterion(row={criterion:'',level:'unclear',quote:''}){
+ const list=job('criteria');
+ if(list.children.length>=20){noticeJob('Use no more than 20 criteria.',true);return}
+ const el=add(list,'div','','card criterion');
+ const fields=add(el,'fieldset');add(fields,'legend','Criterion');
+ const name=add(fields,'input');name.setAttribute('aria-label','Criterion wording');name.placeholder='What experience or skill is needed?';name.maxLength=400;name.value=row.criterion;name.className='job-title-field';
+ const level=add(fields,'select');level.setAttribute('aria-label','Criterion classification');
+ for(const [value,label] of [['unclear','Unclear'],['required','Required'],['preferred','Preferred']]){ const opt=add(level,'option',label);opt.value=value; }
+ level.value=row.level;
+ const quote=add(fields,'textarea');quote.setAttribute('aria-label','Source quote (optional for manual criteria)');quote.placeholder='Exact quote from the description (optional for manual criteria).';quote.value=row.quote;quote.maxLength=2000;quote.className='job-quote';
+ for(const field of [name,level,quote])field.oninput=jobDirty;
+ const rm=add(fields,'button','Remove criterion','secondary');rm.type='button';rm.onclick=()=>{el.remove();jobDirty()};
+}
+function loadJob(data){
+ activeJob=data.id??null;dirtyJob=false;
+ job('title').value=data.title??'';job('description').value=data.description??'';
+ job('permission').checked=false;job('criteria').replaceChildren();
+ for(const item of data.criteria??[])addCriterion(item);
+ job('saved').value=activeJob??'';
+ job('state').textContent=data.state==='confirmed'?'Checklist confirmed. Editing it requires a new confirmation.':data.state==='draft'?'Saved draft.':'New job, not yet saved.';
+}
+async function updateJobList(){
+ jobConfig=await dataRequest('/jobs');
+ const sel=job('saved');sel.replaceChildren();add(sel,'option','New job').value='';
+ for(const record of jobConfig.jobs)add(sel,'option',record.title+' · '+(record.state==='confirmed'?'Confirmed':'Draft')).value=record.id;
+ sel.value=activeJob??'';
+ job('model').textContent=jobConfig.gemini_configured?'Configured model: '+jobConfig.model+'. Use fictional or public job descriptions.':'No Gemini API key configured. You can add, save and confirm criteria manually.';
+ job('suggest').disabled=!jobConfig.gemini_configured||busyJob;
+}
+function lockJob(value){busyJob=value;
+ for(const name of ['saved','sample','title','description','permission','add','draft','confirm'])job(name).disabled=value;
+ for(const el of job('criteria').querySelectorAll('input,select,textarea,button'))el.disabled=value;
+ job('suggest').disabled=value||!jobConfig?.gemini_configured;
+}
+job('saved').onchange=async()=>{const id=job('saved').value;if(dirtyJob&&!confirm('Discard the unsaved edits to this job?')){job('saved').value=activeJob??'';return}try{loadJob(id?await dataRequest('/jobs/'+id):{});noticeJob('')}catch(e){job('saved').value=activeJob??'';noticeJob(e.message,true)}};
+job('sample').onclick=()=>{if(!jobConfig||dirtyJob&&!confirm('Replace unsaved edits with the fictional example?'))return;loadJob(jobConfig.sample);jobDirty();noticeJob('Fictional job loaded. Try Gemini or add your own criteria.')};
+job('add').onclick=()=>{addCriterion();jobDirty()};
+job('suggest').onclick=async()=>{
+ if(!job('description').value.trim()){noticeJob('Paste a job description first.',true);return}
+ if(!job('permission').checked){noticeJob('Confirm that the job description can be sent to Gemini.',true);return}
+ if(job('criteria').children.length&&!confirm('Replace the current checklist with Gemini suggestions?'))return;
+ lockJob(true);noticeJob('Gemini is reading the job description…');
+ try{
+  const data=await dataRequest('/jobs/suggest',{description:job('description').value,send_description:true});
+  job('criteria').replaceChildren();for(const r of data.criteria)addCriterion(r);jobDirty();
+  noticeJob(data.criteria.length?'Review each suggestion before confirming.':'Gemini found no clear criteria. You can add criteria manually.');
+ }catch(e){noticeJob(e.message,true)}finally{lockJob(false)}
+};
+function collectCriteria(){
+ return Array.from(job('criteria').children,el=>({criterion:el.querySelector('input').value,level:el.querySelector('select').value,quote:el.querySelector('textarea').value}));
+}
+async function saveWorkspace(state){
+ lockJob(true);
+ try{
+  const d=await dataRequest('/jobs/save',{id:activeJob,title:job('title').value,description:job('description').value,criteria:collectCriteria(),state});
+  loadJob(d);await updateJobList();noticeJob(state==='confirmed'?'Checklist confirmed and saved. No candidates were scored.':'Draft saved locally.');
+ }catch(e){noticeJob(e.message,true)}finally{lockJob(false)}
+}
+job('draft').onclick=()=>saveWorkspace('draft');
+job('confirm').onclick=()=>saveWorkspace('confirmed');
+job('suggest').disabled=true;updateJobList().catch(e=>noticeJob(e.message,true));
 </script></html>

@@ -1,4 +1,4 @@
-# EvidenceMatch v2 · Candidate Library
+# EvidenceMatch v3 · Job Workspace
 A local recruitment-review prototype for the coding challenge. It maps evidence in up to two redacted CVs to the requirements in a recruiter’s job description. It advises a human reviewer; it never rejects or contacts a candidate.
 
 ## Try it
@@ -28,3 +28,22 @@ Buildless browser UI, Python standard-library HTTP server bound to loopback, opt
 Make a small synthetic set covering equivalent wording, keyword stuffing, vague but relevant work, irrelevant work, exact credentials, related training, and required versus preferred conditions. Have a reviewer label each requirement/CV pair before seeing the results. Compare against a baseline that marks a requirement as matched if its target phrase occurs anywhere in the CV. Report missed real matches, false matches, and unsupported quotes for each method. Swap CV order and paraphrase equivalent evidence to check that wording or placement does not change the result. No measured accuracy claim is made for this prototype.
  
 Run `python -m unittest -v` for local tests. Tests cover the unchanged matcher, bulk PDF/DOCX import, scan handling, persistence across restart, byte-for-byte original download, duplicates, and removal. The mocked model test does not spend API credits or transmit documents.
+
+## Job Workspace (stage 2)
+
+This version adds a **Job Workspace** while keeping the existing Candidate Library and the original matching demo. It does not match stored CVs yet.
+
+1. If upgrading, stop the old server with Ctrl+C. Extract this ZIP into the same application folder and replace the app files. **Keep your existing `data` folder**. It contains the database used by both versions. A fresh folder starts with an empty library.
+2. Start the app as above. Under **Job Workspace**, choose **Load fictional example** or enter a job title and description.
+3. Without an API key, choose **Add criterion manually** and label it Required or Preferred. You can save incomplete work as a draft. Before confirming, resolve any Unclear items; no CVs are scored in Stage 2.
+4. For Gemini suggestions, create an API key in [Google AI Studio](https://aistudio.google.com/apikey). Enter it locally before starting the server. In PowerShell:
+
+   ```powershell
+   $env:GEMINI_API_KEY = [System.Net.NetworkCredential]::new('', (Read-Host 'Paste Gemini API key' -AsSecureString)).Password
+   py app.py
+   ```
+
+   On macOS/Linux with Bash: `read -rs GEMINI_API_KEY; export GEMINI_API_KEY`, then `python3 app.py`. The default model is `gemini-3.5-flash-lite`; `GEMINI_MODEL` can override it. Do not share the key or commit it to source control.
+5. Tick permission to send the **job description** to Google, choose **Suggest checklist**, and review the wording, classification, and quotes. Then choose **Confirm checklist**. Use fictional or public descriptions for the free-tier demo. No candidate documents are sent to Gemini, and keys are not stored in the database.
+
+Gemini requests and responses are tested with mocks; a live Google request requires your own eligible API key and was not run. If quota, access, or model issues occur, save the checklist manually.

@@ -1,3 +1,4 @@
+import job_workspace as jobs
 from urllib.parse import quote
 import candidate_library as library
 import json, os, re, urllib.request
@@ -111,6 +112,12 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self.local_request():
             return self.j(403,{"error":"Open this app on localhost."})
+        if self.path=="/jobs":
+            return self.j(200,{"jobs":jobs.list_jobs(),"model":jobs.model(),"gemini_configured":bool(os.environ.get("GEMINI_API_KEY")),"sample":jobs.SAMPLE})
+        job_record=re.fullmatch(r"/jobs/([0-9]{1,10})",self.path)
+        if job_record:
+            job=jobs.get_job(int(job_record[1]))
+            return self.j(200,job) if job else self.j(404,{"error":"Job not found."})
         if self.path=="/library":
             return self.j(200,{"documents":library.list_documents()})
         record=re.fullmatch(r"/library/([0-9]{1,10})(/original)?", self.path)
@@ -132,7 +139,7 @@ class Handler(BaseHTTPRequestHandler):
         if not self.local_request():
             return self.j(403,{"error":"Open this app on localhost."})
         deletion=re.fullmatch(r"/library/([0-9]{1,10})/remove",self.path)
-        if self.path not in {"/match","/library/import"} and not deletion:
+        if self.path not in {"/match","/library/import","/jobs/save","/jobs/suggest"} and not deletion:
             return self.j(404,{"error":"Not found."})
         if not self.headers.get("Content-Type","").lower().startswith("application/json"):
             return self.j(415,{"error":"Expected JSON."})
@@ -143,6 +150,12 @@ class Handler(BaseHTTPRequestHandler):
             data=json.loads(self.rfile.read(n))
             if not isinstance(data,dict):
                 raise ValueError("Expected a JSON object.")
+            if self.path=="/jobs/save":
+                return self.j(200,jobs.save_job(data))
+            if self.path=="/jobs/suggest":
+                if data.get("send_description") is not True:
+                    raise ValueError("Confirm that the description may be sent to Google Gemini.")
+                return self.j(200,{"criteria":jobs.suggest(data.get("description"))})
             if self.path=="/library/import":
                 return self.j(200,{"results":library.import_files(data.get("files"))})
             if deletion:
