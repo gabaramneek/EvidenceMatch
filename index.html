@@ -22,8 +22,8 @@ header{padding:25px 30px;border-radius:16px}header h1{font-size:clamp(2rem,4.2vw
 <nav class="steps" aria-label="EvidenceMatch workspace">
 <button type="button" data-page="library" aria-controls="view-library" aria-current="page"><span>01</span> Candidate Library</button>
 <button type="button" data-page="jobs" aria-controls="view-jobs"><span>02</span> Job Workspace</button>
-<button type="button" data-page="shortlist" aria-controls="view-shortlist"><span>03</span> Shortlist</button>
-<button type="button" data-page="final" aria-controls="view-final"><span>04</span> Final Test</button>
+<button type="button" data-page="final" aria-controls="view-final"><span>03</span> Match Candidates</button>
+<button type="button" data-page="shortlist" aria-controls="view-shortlist"><span>04</span> Shortlist</button>
 </nav>
 <section aria-labelledby="library-title" id="view-library" class="view">
 <h2 id="library-title">Candidate Library</h2>
@@ -65,16 +65,16 @@ header{padding:25px 30px;border-radius:16px}header h1{font-size:clamp(2rem,4.2vw
 </details>
 <p id="workspace-message" role="status" aria-live="polite"></p>
 </div></div>
-<button type="button" data-go="final" class="secondary">Open Final Test</button>
+<button type="button" data-go="final" class="secondary">Open Match Candidates</button>
 </section>
 <section aria-labelledby="shortlist-title" id="view-shortlist" class="view" hidden>
 <h2 id="shortlist-title">Shortlist</h2>
 <div id="shortlist-result-home"></div>
-<p id="shortlist-empty" class="muted">No results yet. Run a review in Final Test.</p>
-<button type="button" class="secondary" data-go="final">Open Final Test</button>
+<p id="shortlist-empty" class="muted">No results yet. Run a review in Match Candidates.</p>
+<button type="button" class="secondary" data-go="final">Open Match Candidates</button>
 </section>
 <section aria-labelledby="pool-title" id="view-final" class="view" hidden>
-<h2 id="pool-title">Final Test</h2>
+<h2 id="pool-title">Match Candidates</h2>
 <div class="demo-banner">
  <div><strong>Challenge demo</strong><p class="muted">Five fictional CVs. No API key needed.</p><a href="/challenge/job-description" class="original-link">Download sample job description</a></div>
  <button type="button" id="challenge-demo">Run challenge demo</button>
