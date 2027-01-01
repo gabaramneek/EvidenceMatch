@@ -137,7 +137,7 @@ class Handler(BaseHTTPRequestHandler):
             except ValueError as exc:
                 return self.j(400,{"error":str(exc)})
         if self.path=="/jobs":
-            return self.j(200,{"jobs":jobs.list_jobs(),"model":jobs.model(),"gemini_configured":bool(os.environ.get("GEMINI_API_KEY")),"sample":jobs.SAMPLE})
+            return self.j(200,{**jobs.list_job_groups(),"model":jobs.model(),"gemini_configured":bool(os.environ.get("GEMINI_API_KEY")),"sample":jobs.SAMPLE})
         job_record=re.fullmatch(r"/jobs/([0-9]{1,10})",self.path)
         if job_record:
             job=jobs.get_job(int(job_record[1]))
@@ -163,7 +163,8 @@ class Handler(BaseHTTPRequestHandler):
         if not self.local_request():
             return self.j(403,{"error":"Open this app on localhost."})
         deletion=re.fullmatch(r"/library/([0-9]{1,10})/remove",self.path)
-        if self.path not in {"/match","/library/import","/jobs/save","/jobs/suggest","/shortlist/assess"} and not deletion:
+        archive=re.fullmatch(r"/jobs/([0-9]{1,10})/(archive|restore)",self.path)
+        if self.path not in {"/match","/library/import","/jobs/save","/jobs/suggest","/shortlist/assess"} and not deletion and not archive:
             return self.j(404,{"error":"Not found."})
         if not self.headers.get("Content-Type","").lower().startswith("application/json"):
             return self.j(415,{"error":"Expected JSON."})
@@ -174,6 +175,10 @@ class Handler(BaseHTTPRequestHandler):
             data=json.loads(self.rfile.read(n))
             if not isinstance(data,dict):
                 raise ValueError("Expected a JSON object.")
+            if archive:
+                if data.get("confirm") is not True:
+                    raise ValueError("Confirm this job change.")
+                return self.j(200,jobs.set_archived(int(archive[1]),archive[2]=="archive"))
             if self.path=="/shortlist/assess":
                 return self.j(200,shortlist.assess(data))
             if self.path=="/jobs/save":

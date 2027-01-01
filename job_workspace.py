@@ -87,17 +87,46 @@ def init(db):
       title TEXT NOT NULL, description TEXT NOT NULL, criteria TEXT NOT NULL,
       state TEXT NOT NULL, updated TEXT NOT NULL)""")
 
-def list_jobs():
+    db.execute("CREATE TABLE IF NOT EXISTS archived_jobs (job_id INTEGER PRIMARY KEY)")
+
+def _job_list(db, archived):
+    match="IN" if archived else "NOT IN"
+    rows=db.execute(f"SELECT id,title,state,updated,criteria FROM jobs WHERE id {match} (SELECT job_id FROM archived_jobs) ORDER BY updated DESC,id DESC")
+    result=[]
+    for row in rows:
+        item=dict(row)
+        item["criterion_count"]=len(json.loads(item.pop("criteria")))
+        result.append(item)
+    return result
+
+def list_job_groups():
     with database() as db:
         init(db)
-        return [dict(r) for r in db.execute("SELECT id,title,state,updated FROM jobs ORDER BY updated DESC,id DESC")]
+        return {"jobs":_job_list(db,False),"archived_jobs":_job_list(db,True)}
+
+def list_jobs():
+    return list_job_groups()["jobs"]
 
 def get_job(id):
     with database() as db:
         init(db)
-        row=db.execute("SELECT * FROM jobs WHERE id=?",(id,)).fetchone()
+        row=db.execute("SELECT * FROM jobs WHERE id=? AND id NOT IN (SELECT job_id FROM archived_jobs)",(id,)).fetchone()
         if row:
             res=dict(row);res["criteria"]=json.loads(res["criteria"]);return res
+
+def set_archived(id, archived):
+    if type(id) is not int or not 0<id<10**10:
+        raise ValueError("Invalid job ID.")
+    with database() as db:
+        init(db)
+        if not db.execute("SELECT 1 FROM jobs WHERE id=?",(id,)).fetchone():
+            raise ValueError("Saved job not found.")
+        if archived:
+            db.execute("INSERT OR IGNORE INTO archived_jobs(job_id) VALUES(?)",(id,))
+        else:
+            db.execute("DELETE FROM archived_jobs WHERE job_id=?",(id,))
+    return {"id":id,"archived":archived}
+
 
 def save_job(data):
     title=data.get("title")
@@ -118,7 +147,7 @@ def save_job(data):
         else:
             if type(target) is not int or target<=0 or target>=10**10:
                 raise ValueError("Invalid job ID.")
-            if not db.execute("UPDATE jobs SET title=?,description=?,criteria=?,state=?,updated=? WHERE id=?",fields+(target,)).rowcount:
+            if not db.execute("UPDATE jobs SET title=?,description=?,criteria=?,state=?,updated=? WHERE id=? AND id NOT IN (SELECT job_id FROM archived_jobs)",fields+(target,)).rowcount:
                 raise ValueError("Saved job not found.")
     return get_job(target)
 

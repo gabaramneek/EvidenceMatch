@@ -58,3 +58,7 @@ On Bash: `read -rs GEMINI_API_KEY; export GEMINI_API_KEY`, then `python3 app.py`
 - `candidate_library.py`, `job_workspace.py`, `shortlist.py`: ingestion, saved criteria, and evidence validation and display data.
 - `challenge/`: sample role (PDF and plain text), five full PDF CVs, the fixed evidence reference, and a walkthrough.
 - `python -m unittest -v`: local tests for imports, the job workspace, review, Gemini errors with simulated responses, and sample references. The five-CV live run is not independently verified.
+
+### Hide practice jobs before a demo
+
+In **Job Workspace**, select a saved job above **Manage saved jobs**. The dropdown shows its job number and criterion count, even when titles are identical. Open **Manage saved jobs** and choose **Archive selected job**, then confirm. Archived jobs disappear from the job editor and **Match Candidates** dropdowns, but their data and checklists are preserved. Use **Restore** under Archived jobs to bring one back. No CVs are affected. If you revert to a pre-archive version of the app, it will not read the archive flags.

@@ -43,6 +43,12 @@ header{padding:25px 30px;border-radius:16px}header h1{font-size:clamp(2rem,4.2vw
 <label for="workspace-saved">Saved job</label>
 <select id="workspace-saved"><option value="">New job</option></select>
 <button id="workspace-sample" class="secondary" type="button">Load challenge job</button>
+<details class="auxiliary" id="workspace-manage">
+<summary>Manage saved jobs</summary>
+<button id="workspace-archive" type="button" class="secondary" disabled>Archive selected job</button>
+<p id="workspace-archive-hint" class="muted">Select a saved job above to archive it.</p>
+<div id="workspace-archived"></div>
+</details>
 <p id="workspace-state" class="muted"></p>
 <label for="workspace-title">Job title</label>
 <input id="workspace-title" class="job-title-field" maxlength="150" placeholder="e.g. Rotating Equipment Engineer">
@@ -211,7 +217,7 @@ refreshLibrary().catch(e=>libStatus(e.message,true));
 const job=(s)=>$('workspace-'+s);
 let jobConfig=null, activeJob=null, dirtyJob=false, busyJob=false;
 function noticeJob(text,error=false){job('message').textContent=text;job('message').className=error?'error':''}
-function jobDirty(){dirtyJob=true;job('state').textContent='Unsaved changes.';job('confirm').disabled=busyJob||!job('criteria').children.length;}
+function jobDirty(){dirtyJob=true;job('state').textContent='Unsaved changes.';job('confirm').disabled=busyJob||!job('criteria').children.length;jobManageButtons();}
 for(const name of ['title','description'])job(name).oninput=jobDirty;
 function addCriterion(row={criterion:'',level:'unclear',quote:''}){
  const list=job('criteria');
@@ -234,12 +240,15 @@ function loadJob(data){
  job('confirm').disabled=busyJob||!job('criteria').children.length;
  job('saved').value=activeJob??'';
  job('state').textContent=data.state==='confirmed'?'Checklist confirmed. Editing it requires a new confirmation.':data.state==='draft'?'Saved draft.':'New job, not yet saved.';
+ jobManageButtons();
 }
 async function updateJobList(){
  jobConfig=await dataRequest('/jobs');
  const sel=job('saved');sel.replaceChildren();add(sel,'option','New job').value='';
- for(const record of jobConfig.jobs)add(sel,'option',record.title+' · '+(record.state==='confirmed'?'Confirmed':'Draft')).value=record.id;
+ for(const record of jobConfig.jobs)add(sel,'option',jobLabel(record)).value=record.id;
+ if(activeJob&&!jobConfig.jobs.some(record=>record.id===activeJob))loadJob({});
  sel.value=activeJob??'';
+ showArchivedJobs();
  syncPoolJobs(jobConfig.jobs);
  job('model').textContent=jobConfig.gemini_configured?'Configured model: '+jobConfig.model+'. Use fictional or public text.':'No Gemini API key configured. You can add, save and confirm criteria manually.';
  job('suggest').disabled=!jobConfig.gemini_configured||busyJob;
@@ -249,7 +258,49 @@ function lockJob(value){busyJob=value;
  job('confirm').disabled=value||!job('criteria').children.length;
  for(const el of job('criteria').querySelectorAll('input,select,textarea,button'))el.disabled=value;
  job('suggest').disabled=value||!jobConfig?.gemini_configured;
+ jobManageButtons();
 }
+function jobLabel(record){
+ const count=record.criterion_count;
+ return record.title+' · #'+record.id+' · '+(record.state==='confirmed'?'Confirmed':'Draft')+' · '+count+' '+(count===1?'criterion':'criteria');
+}
+function jobManageButtons(){
+ const selected=jobConfig?.jobs.find(r=>r.id===activeJob);
+ job('archive').disabled=busyJob||poolBusy||dirtyJob||!selected;
+ job('archive-hint').textContent=dirtyJob?'Save or discard edits before archiving.':selected?jobLabel(selected):'Select a saved job above to archive it.';
+ for(const b of job('archived').querySelectorAll('button'))b.disabled=busyJob||poolBusy;
+}
+function showArchivedJobs(){
+ const box=job('archived');box.replaceChildren();
+ const items=jobConfig?.archived_jobs??[];
+ if(items.length){
+  add(box,'h3','Archived jobs');
+  const list=add(box,'ul','','records');
+  for(const record of items){
+   const row=add(list,'li');add(row,'strong',jobLabel(record));
+   const restore=add(row,'button','Restore','secondary');
+   restore.type='button';restore.onclick=()=>changeArchive(record,false);
+  }
+ }
+ jobManageButtons();
+}
+async function changeArchive(record,archive){
+ if(busyJob||poolBusy)return;
+ if(archive&&(dirtyJob||activeJob!==record.id))return;
+ const name=record.title+' (#'+record.id+')';
+ if(archive&&!confirm('Archive '+name+'? You can restore it under Manage saved jobs.'))return;
+ lockJob(true);
+ try{
+  await dataRequest('/jobs/'+record.id+'/'+(archive?'archive':'restore'),{confirm:true});
+  if(archive){loadJob({});job('manage').open=true;}
+  await updateJobList();
+  noticeJob(name+(archive?' archived.':' restored.'));
+ }catch(e){noticeJob(e.message,true)}finally{lockJob(false)}
+}
+job('archive').onclick=()=>{
+ const selected=jobConfig?.jobs.find(r=>r.id===activeJob);
+ if(selected)changeArchive(selected,true);
+};
 job('saved').onchange=async()=>{const id=job('saved').value;if(dirtyJob&&!confirm('Discard the unsaved edits to this job?')){job('saved').value=activeJob??'';return}try{loadJob(id?await dataRequest('/jobs/'+id):{});noticeJob('')}catch(e){job('saved').value=activeJob??'';noticeJob(e.message,true)}};
 job('sample').onclick=async()=>{if(busyJob||(dirtyJob&&!confirm('Replace unsaved edits with the challenge job?')))return;lockJob(true);try{loadJob(await dataRequest('/challenge/job'));jobDirty();noticeJob('Job loaded. Use Suggest checklist to generate criteria.')}catch(e){noticeJob(e.message,true)}finally{lockJob(false)}};
 job('add').onclick=()=>{addCriterion();jobDirty()};
@@ -289,6 +340,7 @@ function poolButtons(){
  $('challenge-demo').disabled=poolBusy;
  for(const e of boxes)e.disabled=poolBusy;
  pool('stop').hidden=!poolBusy;
+ jobManageButtons();
 }
 function showPool(title,results,mode,criteria){
  const root=pool('results');root.replaceChildren();
@@ -343,7 +395,7 @@ function syncPoolJobs(records){
  if(poolBusy)return;
  const choice=pool('job').value, sel=pool('job');
  sel.replaceChildren();add(sel,'option','Select a confirmed job').value='';
- for(const j of records.filter(x=>x.state==='confirmed'))add(sel,'option',j.title+' · #'+j.id).value=j.id;
+ for(const j of records.filter(x=>x.state==='confirmed'))add(sel,'option',jobLabel(j)).value=j.id;
  sel.value=[...sel.options].some(o=>o.value===choice)?choice:'';
  if(choice&&!sel.value)loadPool();
 }

@@ -49,4 +49,50 @@ class WorkspaceTest(unittest.TestCase):
                 self.assertEqual(e.exception.code,400);e.exception.close()
             finally:
                 s.shutdown();s.server_close();t.join()
+
+    def test_archive_workflow_preserves_saved_job_and_cv_library(self):
+        import base64
+        d={**jobs.SAMPLE,"criteria":[self.row],"state":"confirmed"}
+        # Simulate a database created by a version before archiving existed.
+        with jobs.database() as db:
+            db.execute("""CREATE TABLE jobs (id INTEGER PRIMARY KEY AUTOINCREMENT,
+              title TEXT NOT NULL, description TEXT NOT NULL, criteria TEXT NOT NULL,
+              state TEXT NOT NULL, updated TEXT NOT NULL)""")
+            db.execute("INSERT INTO jobs VALUES (1,?,?,?,?,?)",
+                       (d["title"],d["description"],json.dumps(d["criteria"]),"confirmed","2026-12-16"))
+        keep=jobs.get_job(1)
+        practice=jobs.save_job(d)
+        third=jobs.save_job({**d,"state":"draft"})
+        f=Path(__file__).with_name("samples")/"sample-b-maintenance-planning.docx"
+        cv=app.library.import_files([{"name":f.name,"base64":base64.b64encode(f.read_bytes()).decode()}])[0]
+        s=ThreadingHTTPServer(("127.0.0.1",0),app.Handler)
+        t=threading.Thread(target=s.serve_forever,kwargs={"poll_interval":0.01},daemon=True);t.start()
+        base=f"http://127.0.0.1:{s.server_port}"
+        def req(path,data=None):
+            request=urllib.request.Request(base+path,data=None if data is None else json.dumps(data).encode(),headers={"Content-Type":"application/json"})
+            with urllib.request.urlopen(request) as r:return json.load(r)
+        try:
+            pid=practice["id"]
+            with self.assertRaises(urllib.error.HTTPError) as er:
+                req(f"/jobs/{pid}/archive",{})
+            er.exception.close()
+            self.assertEqual(len(req("/jobs")["jobs"]),3)
+            for job in (practice,third):
+                self.assertTrue(req(f"/jobs/{job['id']}/archive",{"confirm":True})["archived"])
+            groups=req("/jobs")
+            self.assertEqual([x["id"] for x in groups["jobs"]],[keep["id"]])
+            self.assertEqual({x["id"] for x in groups["archived_jobs"]},{practice["id"],third["id"]})
+            with self.assertRaises(urllib.error.HTTPError) as er:
+                req(f"/shortlist/job/{pid}")
+            self.assertEqual(er.exception.code,400);er.exception.close()
+            with self.assertRaises(ValueError):
+                jobs.save_job(practice)
+            self.assertEqual(req("/jobs/1"),keep)
+            self.assertEqual([x["id"] for x in req("/library")["documents"]],[cv["id"]])
+            self.assertFalse(req(f"/jobs/{pid}/restore",{"confirm":True})["archived"])
+            self.assertEqual(req(f"/jobs/{pid}"),practice)
+            self.assertEqual(req(f"/shortlist/job/{pid}")["job"]["criteria"],practice["criteria"])
+        finally:
+            s.shutdown();s.server_close();t.join()
+
 if __name__=="__main__":unittest.main()
