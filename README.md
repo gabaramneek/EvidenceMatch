@@ -1,18 +1,25 @@
-# EvidenceMatch
+# EvidenceMatch v2 · Candidate Library
 A local recruitment-review prototype for the coding challenge. It maps evidence in up to two redacted CVs to the requirements in a recruiter’s job description. It advises a human reviewer; it never rejects or contacts a candidate.
 
 ## Try it
 1. Install Python 3.10 or later. Unzip the project and open a terminal in the unzipped project folder.
-2. Run `python app.py` (on some Windows systems, `py app.py`).
+2. Install PDF support with `py -m pip install -r requirements.txt` on Windows (or `python3 -m pip install -r requirements.txt` on macOS/Linux). A virtual environment is recommended. Then run `py app.py` on Windows or `python3 app.py` on macOS/Linux.
 3. Open http://localhost:8000. The fictional rotating-equipment case is loaded automatically and needs no API key.
-4. For live mode, start the server with an OpenAI API key in the `OPENAI_API_KEY` environment variable. On PowerShell, set `$env:OPENAI_API_KEY = "your-key"` in your own terminal, then run `py app.py`; on macOS/Linux, set `export OPENAI_API_KEY="your-key"` then run `python3 app.py`. Do not put keys in files, screenshots, Git or shared chat. Optional: set `OPENAI_MODEL` to an accessible Responses API model that supports JSON mode.
-5. Paste redacted CV text or upload plain text; PDF/DOCX parsing is not included yet. Tick the permission box before running live analysis. Use fictional or authorized, redacted inputs. Provider processing and charges apply in live mode.
+4. Try **Candidate Library → Choose CV files** with the three files in `samples/`. The text-based PDF and DOCX should show **Ready**; the image-only PDF should show **Needs review**. Reimport one file to try duplicate detection. Stop and restart the app to verify the records persist.
+5. For live mode in the original matching demo, start the server with an OpenAI API key in the `OPENAI_API_KEY` environment variable. On PowerShell, set `$env:OPENAI_API_KEY = "your-key"` in your own terminal, then run `py app.py`; on macOS/Linux, set `export OPENAI_API_KEY="your-key"` then run `python3 app.py`. Do not put keys in files, screenshots, Git or shared chat. Optional: set `OPENAI_MODEL` to an accessible Responses API model that supports JSON mode.
+6. In the original matching demo, paste redacted CV text or upload plain text; The matching form does not yet use the saved candidate library. Tick the permission box before running live analysis. Use fictional or authorized, redacted inputs. Provider processing and charges apply in live mode.
+
+## Candidate library (stage 1)
+- Upload up to 10 PDF or .docx CVs per batch, 5 MiB per file. Legacy .doc files and OCR are not supported. PDFs with no readable text, missing text on some pages, or password protection go to **Needs review**.
+- The local SQLite file, `data/candidates.sqlite3`, retains originals, extracted text and review status. Identical bytes are detected by checksum; a revised CV is a new record. You can preview the text, download the original, or remove a record.
+- This prototype is for a single trusted computer, not shared hosting. The database is not encrypted by the app. Use fictional CVs for the demo; don't put the database in a ZIP, public repo, or shared folder with real applicant data.
+- Stage 2 is the recruiter job workspace (confirm required vs. preferred qualifications). Stage 3 evaluates the saved pool and shows an evidence-linked shortlist and Needs review queue. The final challenge demo targets about 20 fictional CVs.
 
 ## What judges should see
 - Both fictional CVs use “vibration analysis.” Candidate A lists it vaguely. Candidate B describes diagnosing a bearing fault from pump readings without using the target job title. The demo separates a claim from job-relevant evidence.
 - A generic course or relevant hands-on work does not prove the exact certification in the job description. A preferred CMMS requirement is not a mandatory gate.
 - Live mode can compare trusted syllabus excerpts supplied by the reviewer. It does not fetch or independently validate issuer pages or verify credentials.
-- The built-in report is a fixed sample, not a live AI output. With a configured API key, the app sends the supplied text to the model and validates quoted passages before rendering the AI result. It keeps no local candidate records and does not pass candidate display names to the model, but names inside pasted text still need to be redacted.
+- The built-in report is a fixed sample, not a live AI output. With a configured API key, the app sends the supplied text to the model and validates quoted passages before rendering the AI result. Matching does not save its input to the library or pass candidate display names to the model. Names inside pasted text still need to be redacted. Uploads to the separate library are saved locally and do not call the AI provider.
 
 ## Architecture
 Buildless browser UI, Python standard-library HTTP server bound to loopback, optional OpenAI Responses API backend. Live mode checks request size, requires explicit authorization in the form, treats CV/JD text as untrusted, and checks exact quoted passages against the original documents. Exact quote checks reduce fabricated evidence; they do not establish that a quote actually proves the requirement. Human review remains necessary.
@@ -20,4 +27,4 @@ Buildless browser UI, Python standard-library HTTP server bound to loopback, opt
 ## Evaluation to include in the submission
 Make a small synthetic set covering equivalent wording, keyword stuffing, vague but relevant work, irrelevant work, exact credentials, related training, and required versus preferred conditions. Have a reviewer label each requirement/CV pair before seeing the results. Compare against a baseline that marks a requirement as matched if its target phrase occurs anywhere in the CV. Report missed real matches, false matches, and unsupported quotes for each method. Swap CV order and paraphrase equivalent evidence to check that wording or placement does not change the result. No measured accuracy claim is made for this prototype.
  
-Run `python -m unittest -v` for local tests. The mocked model test verifies integration logic without spending API credits or transmitting documents.
+Run `python -m unittest -v` for local tests. Tests cover the unchanged matcher, bulk PDF/DOCX import, scan handling, persistence across restart, byte-for-byte original download, duplicates, and removal. The mocked model test does not spend API credits or transmit documents.

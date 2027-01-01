@@ -1,3 +1,5 @@
+from urllib.parse import quote
+import candidate_library as library
 import json, os, re, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -88,17 +90,38 @@ def validate(data):
         raise ValueError("Issuer notes can be up to 8,000 characters.")
 
 class Handler(BaseHTTPRequestHandler):
-    def output(self,status,body,ctype="application/json; charset=utf-8"):
+    def output(self,status,body,ctype="application/json; charset=utf-8",filename=None):
         self.send_response(status)
         self.send_header("Content-Type",ctype)
         self.send_header("Content-Length",str(len(body)))
         self.send_header("Cache-Control","no-store")
         self.send_header("X-Content-Type-Options","nosniff")
+        if filename is not None:
+            self.send_header("Content-Disposition", "attachment; filename*=UTF-8''" + quote(filename,safe=""))
+        self.send_header("Cross-Origin-Resource-Policy","same-origin")
         self.end_headers()
         self.wfile.write(body)
     def j(self,s,obj):
         self.output(s,json.dumps(obj).encode())
+    def local_request(self):
+        host=self.headers.get("Host","")
+        allowed={"localhost","127.0.0.1",f"localhost:{self.server.server_port}",f"127.0.0.1:{self.server.server_port}"}
+        origin=self.headers.get("Origin")
+        return host in allowed and (origin is None or origin=="http://"+host)
     def do_GET(self):
+        if not self.local_request():
+            return self.j(403,{"error":"Open this app on localhost."})
+        if self.path=="/library":
+            return self.j(200,{"documents":library.list_documents()})
+        record=re.fullmatch(r"/library/([0-9]{1,10})(/original)?", self.path)
+        if record:
+            original=bool(record[2])
+            doc=library.get_document(int(record[1]),original)
+            if doc is None:
+                return self.j(404,{"error":"Document not found."})
+            if original:
+                return self.output(200,doc["original"],library.TYPES[doc["ext"]],doc["name"])
+            return self.j(200,doc)
         if self.path=="/":
             self.output(200,Path(__file__).with_name("index.html").read_bytes(),"text/html; charset=utf-8")
         elif self.path=="/demo":
@@ -106,17 +129,27 @@ class Handler(BaseHTTPRequestHandler):
         else:
             self.j(404,{"error":"Not found."})
     def do_POST(self):
-        if self.path!="/match":
+        if not self.local_request():
+            return self.j(403,{"error":"Open this app on localhost."})
+        deletion=re.fullmatch(r"/library/([0-9]{1,10})/remove",self.path)
+        if self.path not in {"/match","/library/import"} and not deletion:
             return self.j(404,{"error":"Not found."})
         if not self.headers.get("Content-Type","").lower().startswith("application/json"):
             return self.j(415,{"error":"Expected JSON."})
         try:
             n=int(self.headers.get("Content-Length",0))
-            if not 0<n<=250000:
+            if not 0<n<=(library.MAX_BODY if self.path=="/library/import" else 250000):
                 raise ValueError("Request is too large or empty.")
             data=json.loads(self.rfile.read(n))
             if not isinstance(data,dict):
                 raise ValueError("Expected a JSON object.")
+            if self.path=="/library/import":
+                return self.j(200,{"results":library.import_files(data.get("files"))})
+            if deletion:
+                if data.get("confirm") is not True:
+                    return self.j(400,{"error":"Confirm document removal."})
+                removed=library.delete_document(int(deletion[1]))
+                return self.j(200 if removed else 404,{"removed":removed})
             validate(data)
             if data.get("permission") is not True:
                 raise ValueError("Confirm that you have permission to send the redacted inputs to the AI provider.")

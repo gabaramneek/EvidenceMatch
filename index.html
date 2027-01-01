@@ -1,9 +1,21 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EvidenceMatch · CV review</title>
 <style>
 :root{font:16px/1.5 system-ui;color:#142845;background:#edf3f7}*{box-sizing:border-box}body{margin:0}main{max-width:1120px;margin:auto;padding:28px 22px 60px}header{background:#142845;color:white;border-radius:20px;padding:32px 36px}header p{max-width:620px;color:#e4edf7}h1{font-size:clamp(2rem,5vw,3.8rem);line-height:1.1;margin:.3em 0}h2,h3,p{margin:.5em 0}small{font-size:.85rem}.eyebrow{color:#8ce7d4;font-weight:750;letter-spacing:.12em}section,article{background:#fff;border:1px solid #d8e3eb;border-radius:14px;padding:20px;margin-top:16px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.card{background:#f2f6fa;border-radius:10px;padding:13px;min-width:0}label{font-weight:700}textarea{display:block;width:100%;min-height:115px;border:1px solid #a6b9cc;border-radius:8px;padding:10px;font:inherit;margin:4px 0 12px}button{border:1px solid #1a5a56;border-radius:8px;background:#155a52;color:white;font:inherit;font-weight:700;padding:10px 14px;margin:5px 8px 5px 0;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}.secondary{color:#163953;background:white;border-color:#a6b9cc}button:focus-visible,textarea:focus-visible{outline:3px solid #007c70;outline-offset:2px}.badge{font-weight:700;font-size:.85rem;display:inline-block;border-radius:50px;padding:3px 8px;background:#e3ebf4}.good{background:#d1f4e4;color:#0c503a}.warn{background:#ffedc5;color:#604000}.muted{color:#4b6179}.note{border-left:3px solid #a8b9c8;padding-left:10px;overflow-wrap:anywhere}details{margin:10px 0}summary{font-weight:650;cursor:pointer}.error{color:#8a2424}input[type=file]{max-width:100%}@media(max-width:660px){.grid{grid-template-columns:1fr}main{padding:12px}header{padding:22px}}
+.records{list-style:none;padding:0}.records li{margin:.65em 0}.records strong{overflow-wrap:anywhere;margin-right:8px}.original-link{display:inline-block;padding:8px;margin-right:5px;color:#155a52}#preview-text{white-space:pre-wrap;overflow-wrap:anywhere;max-height:400px;overflow:auto}
 </style>
 <main><header><div class="eyebrow">RECRUITMENT REVIEW WORKBENCH</div><h1>EvidenceMatch</h1><p>See what a CV actually demonstrates against a job description. Compare hands-on examples, vague claims, and missing requirements without relying on keyword counts.</p><button id="demo">Load rotating equipment demo</button></header>
-<section><h2>Job and candidates</h2><label for="job">Job description</label><textarea id="job" maxlength="12000" placeholder="Paste the job description, with must-haves and preferred qualifications."></textarea><div class="grid"><div><label for="cv0">Candidate A</label><textarea id="cv0" maxlength="16000" placeholder="Paste a redacted CV"></textarea><input type="file" id="file0" accept=".txt,.md,text/plain" aria-label="Upload Candidate A text CV"></div><div><label for="cv1">Candidate B (optional)</label><textarea id="cv1" maxlength="16000" placeholder="Paste another redacted CV to compare"></textarea><input type="file" id="file1" accept=".txt,.md,text/plain" aria-label="Upload Candidate B text CV"></div></div>
+<section aria-labelledby="library-title">
+<h2 id="library-title">Candidate Library</h2>
+<p>Import up to 10 PDF or Word (.docx) CVs at a time, up to 5 MiB each. Originals and extracted text stay in this app’s local database. This step does not use AI.</p>
+<form id="import-cv"><label for="bulk">Choose CV files</label><br><input type="file" id="bulk" multiple accept=".pdf,.docx"><br><button id="import-button" type="submit">Import CVs</button></form>
+<p id="library-status" role="status" aria-live="polite"></p>
+<ul id="import-results"></ul>
+<h3>Saved CVs</h3><p id="library-count" class="muted"></p><ul id="library-records" class="records"></ul>
+<article id="library-preview" hidden aria-labelledby="preview-title">
+<h3 id="preview-title"></h3><p id="preview-note" class="muted"></p><pre id="preview-text"></pre>
+</article>
+</section>
+<section><h2>Original matching demo</h2><p>Matching against saved CVs comes in a later stage. The demo below still works as before.</p><label for="job">Job description</label><textarea id="job" maxlength="12000" placeholder="Paste the job description, with must-haves and preferred qualifications."></textarea><div class="grid"><div><label for="cv0">Candidate A</label><textarea id="cv0" maxlength="16000" placeholder="Paste a redacted CV"></textarea><input type="file" id="file0" accept=".txt,.md,text/plain" aria-label="Upload Candidate A text CV"></div><div><label for="cv1">Candidate B (optional)</label><textarea id="cv1" maxlength="16000" placeholder="Paste another redacted CV to compare"></textarea><input type="file" id="file1" accept=".txt,.md,text/plain" aria-label="Upload Candidate B text CV"></div></div>
 <details><summary>Optional: Official certificate syllabus</summary><label for="notes">Paste the issuer’s URL and relevant syllabus excerpt</label><textarea id="notes" maxlength="8000" placeholder="The syllabus can support curriculum overlap, not hands-on experience or completion."></textarea></details>
 <p id="config" class="muted"></p><label><input id="permission" type="checkbox"> I have permission to send these redacted texts to the AI provider.</label><br><button id="run">Analyze with AI</button><button class="secondary" id="clear">Clear inputs</button><p id="state" role="status" aria-live="polite"></p></section>
 <div id="report" aria-label="Evidence report"></div>
@@ -41,4 +53,71 @@ $('run').onclick=async()=>{
  $('run').disabled=true;$('demo').disabled=true;$('clear').disabled=true;message('Checking evidence against each job requirement…');
  try{const r=await fetch('/match',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({job:$('job').value,candidates,certificate_notes:$('notes').value,permission:true})});const d=await r.json();if(!r.ok)throw Error(d.error||'Analysis failed.');render(d,candidates.map(c=>c.name));message('Report ready. A recruiter should review the evidence and any gaps.')}catch(e){message(e.message,true)}finally{$('run').disabled=!live;$('demo').disabled=false;$('clear').disabled=false}
 };
+const statusLine=$('library-status');
+let shownId=null;
+function libStatus(s,error=false){statusLine.textContent=s;statusLine.className=error?'error':''}
+async function dataRequest(path,body){
+ const response=await fetch(path,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+ const data=await response.json();
+ if(!response.ok)throw Error(data.error||'The library request did not complete.');
+ return data;
+}
+const displayState={ready:'Ready',review:'Needs review',duplicate:'Already saved',error:'Not imported'};
+async function previewCV(id){
+ try{
+  const d=await dataRequest('/library/'+id);
+  shownId=id;$('preview-title').textContent=d.name;
+  $('preview-note').textContent=d.note||'Extracted text from the uploaded file.';
+  $('preview-text').textContent=d.extracted||'No readable text to display.';
+  $('library-preview').hidden=false;$('library-preview').scrollIntoView({block:'nearest'});
+ }catch(e){libStatus(e.message,true)}
+}
+async function refreshLibrary(){
+ const {documents}=await dataRequest('/library');
+ const list=$('library-records');list.replaceChildren();
+ $('library-count').textContent=documents.length?documents.length+' saved CV'+(documents.length===1?'':'s'):'No CVs saved yet.';
+ for(const doc of documents){
+  const li=add(list,'li','','card');add(li,'strong',doc.name);add(li,'span',displayState[doc.status],'badge '+(doc.status==='ready'?'good':'warn'));
+  if(doc.note)add(li,'p',doc.note,'muted');
+  const controls=add(li,'div');
+  const view=add(controls,'button','View extracted text','secondary');view.type='button';view.onclick=()=>previewCV(doc.id);
+  const original=add(controls,'a','Download original','original-link');original.href='/library/'+doc.id+'/original';original.download=doc.name;
+  const remove=add(controls,'button','Remove','secondary');remove.type='button';remove.onclick=async()=>{
+   if(!confirm('Remove this CV and its original from this library?'))return;
+   try{
+    await dataRequest('/library/'+doc.id+'/remove',{confirm:true});
+    if(shownId===doc.id){$('library-preview').hidden=true;$('preview-text').textContent='';shownId=null}
+    await refreshLibrary();libStatus('CV removed.');
+   }catch(e){libStatus(e.message,true)}
+  };
+ }
+}
+function encodeFile(f){
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+  reader.onload=()=>resolve({name:f.name,base64:String(reader.result).split(',',2)[1]});
+  reader.onerror=()=>reject(Error('Could not read '+f.name+'.'));
+  reader.readAsDataURL(f);
+ });
+}
+$('import-cv').onsubmit=async ev=>{
+ ev.preventDefault();const files=Array.from($('bulk').files);
+ if(!files.length||files.length>10){libStatus('Select 1 to 10 files.',true);return}
+ const results=$('import-results');results.replaceChildren();
+ const valid=files.filter(f=>f.size>0&&f.size<=5*1024*1024&&/\.(pdf|docx)$/i.test(f.name));
+ for(const f of files.filter(x=>!valid.includes(x)))add(results,'li',f.name+': not imported. Choose a non-empty PDF or DOCX up to 5 MiB.','error');
+ if(!valid.length){libStatus('No valid files to import.',true);return}
+ $('import-button').disabled=true;libStatus('Extracting and saving locally…');
+ try{
+  let count=0;
+  for(const f of valid){
+   const result=await dataRequest('/library/import',{files:[await encodeFile(f)]});
+   for(const r of result.results){if(r.status==='ready'||r.status==='review')count++;
+    add(results,'li',r.name+': '+displayState[r.status]+(r.note?' · '+r.note:''),r.status==='error'?'error':'');
+   }
+  }
+  $('bulk').value='';await refreshLibrary();libStatus('Import finished. '+count+' new CV'+(count===1?'':'s')+' saved.');
+ }catch(e){libStatus(e.message,true);await refreshLibrary().catch(()=>{});}finally{$('import-button').disabled=false}
+};
+refreshLibrary().catch(e=>libStatus(e.message,true));
 </script></html>
