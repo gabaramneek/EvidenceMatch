@@ -1,18 +1,49 @@
-# Codex session evidence — to complete from actual session
+# Codex session | January 1, 2027
 
-The preserved artifacts are insufficient to verify a specific earlier Codex session or exact selected development model. Use the Codex interface for a real review and final validation of the repository, and save the actual evidence here. Do not present this blank template as completed proof.
+**Scope.** Review and prepare the existing EvidenceMatch v5.3 submission locally. Base commit `16c0fd9eaa7e292c5313be2799d582bfb54fd96a`. No publication, submission or historical reconstruction in this session.
 
-- Actual date:
-- Actual Codex model displayed in the Codex UI:
-- Actual actions performed and outcome:
-- Test command and result (from the session):
-- Review findings, changes made or deliberately not made:
-- Git commit / PR link (if any):
-- Redacted screenshot(s) or short verbatim public-safe evidence:
-- Hosted GitHub Actions run URL and actual status:
+**Development assistant.** OpenAI Codex. The Codex desktop app's thread metadata identifies the model for this review session as `gpt-6.3-astra`. The December development model remains unknown.
 
-A suggested prompt to run in Codex with the repository open:
+**Application runtime.** The main live workflow defaults to Google Gemini 3.5 Flash-Lite (`gemini-3.5-flash-lite`) for checklist generation and CV assessment. The offline demo and tests used no live model.
 
-> Review EvidenceMatch against AGENTS.md and the challenge requirements in evidence/README.md. Inspect the code and evidence-handling constraints. Check the setup instructions and local-only deployment, test coverage, secret handling and the GitHub Actions workflow. Run the full offline test suite (no API key, no live provider calls). Identify any actionable issues and, if appropriate, make a focused fix after explaining it. Preserve the existing four tabs, fictional files and matching behavior. Verify the resulting changes and record actual code-review findings, tests, and limits in evidence/codex-session.md. Do not invent earlier Codex activity, model names, test results, or historical commits. Never include API keys, private documents or private chat logs. The user will confirm and enter the model displayed in the interface if it is not available to you.
+**Capabilities used.** Local PowerShell and Python execution, Git history comparison, multi-file code review, PDF and DOCX inspection, offline testing, HTTP checks, Markdown editing and ZIP packaging. No remote review, scheduled task or hosted CI result is claimed.
 
-Optional: use a pull request and @codex review if supported by your account; do not claim this happened unless there is an actual review. Commit the real session evidence after verifying it is safe to share.
+## Selected commands executed
+
+The clone ran from the outer kit during the initial readiness review. The remaining checks ran inside EvidenceMatch. Provider keys were cleared for offline testing.
+
+```powershell
+git clone -b main .\EvidenceMatch-history.bundle EvidenceMatch
+Set-Location EvidenceMatch
+git status -sb
+git log --reverse --format="%h %as"
+git diff HEAD~1 HEAD --stat
+git check-ignore data/example.db .env sample.key
+py --version
+python --version
+$env:GEMINI_API_KEY=$null
+$env:OPENAI_API_KEY=$null
+python -m pip install --no-index -r requirements.txt
+python -m unittest -v
+git diff --check
+```
+
+## Observations
+
+- The Git bundle restored ten January 1 commits. A Python comparison of the snapshot manifest against Git confirmed all nine import IDs in order.
+- The Windows launcher failed here. Python 3.14.9 worked with pypdf 6.21.4 already installed. The offline pip check did not exercise a fresh network install.
+- The initial suite passed in 2.397 seconds. The preparation rerun exited 0 with the following [recorded output](test-results.txt), including recoverable PDF parser warnings.
+
+```text
+Ran 23 tests in 2.100s
+
+OK
+```
+
+- A temporary extraction of the original ZIP served HTTP 200 for / and /challenge/demo on loopback. Checked navigation markup and the fixed reference response. This was an HTTP check without browser interaction or live AI inference.
+- [Review findings](review.md) cover the missing Windows fallback and advanced OpenAI disclosure, consent checks, quote validation, local storage and package inspection. Updated README.md and the evidence notes and captured the offline test output. Application source, matching rules, PDF fixtures, workflow and tests remain unchanged.
+- No Gemini or OpenAI runtime request was made. The entrant's earlier live observations are recorded separately in the [lifecycle summary](README.md). Public links and a hosted run remain pending.
+
+## Refreshed release check
+
+A Python check using zipfile, subprocess and urllib.request extracted the reviewed ZIP into a temporary directory. All 33 files matched the working tree allowing for Git line endings, and relative Markdown links resolved. The first packaged rerun of `python -m unittest -v` passed all 23 tests in 2.121 seconds. The server returned HTTP 200 for the homepage and fixed demo. The navigation order was Candidate Library, Job Workspace, Match Candidates, Shortlist. All five results loaded and each downloaded PDF matched its bundled original byte for byte.

@@ -1,5 +1,5 @@
 # EvidenceMatch v5.3 — challenge submission
-## Explainable CV review for the GeeksforGeeks AI app challenge
+## Explainable CV review for the GeeksforGeeks Build with Codex One-Month Challenge
 
 EvidenceMatch helps a recruiter see which parts of a CV support a job requirement, even when the CV uses different language. It distinguishes direct evidence from vague claims and missing information. It is a local prototype; it does not reject applicants, verify credentials, or make hiring decisions.
 
@@ -7,6 +7,7 @@ EvidenceMatch helps a recruiter see which parts of a CV support a job requiremen
 
 1. Stop an earlier version with Ctrl+C. For a judge's fresh install, extract the release into a new folder. Do not copy an existing `data` folder or credentials. The app creates local storage automatically.
 2. Install Python 3.12 (the tested version), then open PowerShell in the folder containing `app.py`. If you haven't already installed the dependencies, run `py -m pip install -r requirements.txt`. Then run `py app.py`.
+   If the Windows launcher reports "No installed Python found", check `python --version`. With a working Python installation, use `python -m pip install -r requirements.txt` and `python app.py` in the same terminal. The January 1 offline review used Python 3.14.9. CI targets 3.12.
 3. Open http://localhost:8000. Go to **Match Candidates → Run challenge demo**. No external service or API key is needed for this example.
 4. Expand **Nisha Rao** in Suggested shortlist and **Dev Mehra** in Needs review. Their underlying CVs are downloadable from the result. The demo uses five fictional CVs and prewritten reference labels. It is not a live model run.
 
@@ -47,6 +48,8 @@ On Bash: `read -rs GEMINI_API_KEY; export GEMINI_API_KEY`, then `python3 app.py`
 
 ### Privacy, reliability, and limits
 
+The four-tab workflow uses Google Gemini for optional live requests. The separate **Advanced: original prototype** panel can send pasted job and CV text and certificate notes to OpenAI after permission if `OPENAI_API_KEY` is configured. It defaults to `gpt-4.1-mini` unless overridden by `OPENAI_MODEL`. Leave both provider keys unset for the challenge demo. Codex assisted with the submission review. No runtime model is needed for that demo.
+
 - Importing and viewing CVs, manual job setup, and the offline challenge demo do not call an AI provider. Gemini job suggestions send the job description only. The live shortlist sends the saved extracted CV text and confirmed checklist with source quotes. It does not send attachment bytes, filenames, or the full job description. The extracted text itself may contain identifiers, so use fictional CVs for this demo.
 - Live testing used the Gemini API free tier. Both earlier readable sample CVs worked in separate live runs on Windows, and one attempt explicitly returned HTTP 503 (service unavailable). A 503 is not proof of a free-tier quota limit. The app retries selected temporary errors with a short delay, counts only completed assessments, and displays a safe error code when available. See [Google's Gemini troubleshooting guide](https://aistudio.google.com/docs/troubleshooting).
 - The offline report is a repeatable reference demonstration, not a model benchmark. Quotes show what a person wrote; they do not independently establish truth, experience, or current certification. The model can misunderstand context or show inconsistency across paraphrases. Do not use this prototype for unattended hiring decisions.
@@ -68,5 +71,5 @@ In **Job Workspace**, select a saved job above **Manage saved jobs**. The dropdo
 - [Lifecycle evidence pack](evidence/README.md) and [snapshot provenance](evidence/snapshot-manifest.json).
 - [Original project documentation (PDF)](docs/EvidenceMatch-Project-Documentation.pdf), dated December 16, 2026. The evidence pack records subsequent submission preparation.
 - [AGENTS.md](AGENTS.md) gives coding agents the project-specific constraints.
-- GitHub Actions runs the local test suite on pushes and pull requests; it requires no Gemini key.
+- GitHub Actions is configured for pushes, pull requests and manual runs without provider keys. Hosted execution is pending.
 - The app is intended to be run locally from a release, not deployed publicly with personal CVs.

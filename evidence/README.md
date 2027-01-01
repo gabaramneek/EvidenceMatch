@@ -1,39 +1,32 @@
-# EvidenceMatch — lifecycle and development evidence
+# EvidenceMatch v5.3 | Build with Codex One-Month Challenge
 
-**Project:** EvidenceMatch v5.3, GeeksforGeeks Build with Codex One-Month Challenge.  
-**Entrant:** Ramneek Singh. **Submission deadline supplied by entrant:** January 5, 2027.  
-**Evidence compilation:** January 1, 2027.
+Ramneek Singh | GeeksforGeeks | Reviewed January 1, 2027 | Supplied deadline January 5, 2027
 
-This pack is a factual retrospective of the retained development artifacts and the owner's described tests. It does not claim that every historical step ran in the Codex application or claim an unverified model identity. Complete the Codex session evidence in [codex-session.md](codex-session.md) using actual tool output before submitting.
+**Local release ready.** Public repository, hosted CI and release links are pending. The workshop date is unconfirmed. Check the one-month window against the actual workshop date, development start and submission date before claiming eligibility.
 
-## Eight stages
+## Lifecycle
 
-| Stage | Work performed | Evidence and status |
-|---|---|---|
-| Understand | Keyword-only recruitment can miss genuine experience and reward vague claims; candidate decisions need visible support. | [Business requirements](../docs/EvidenceMatch-Project-Documentation.pdf), section 1. |
-| Plan | Reusable CV library, recruiter-confirmed job checklist, evidence review, final shortlist. Human review and unreadable-file handling; fictional rotating-equipment case. | [README](../README.md), [challenge guide](../challenge/CHALLENGE-GUIDE.md), December version snapshots. |
-| Build | Python HTTP server, HTML/JavaScript interface, local SQLite, PDF/DOCX ingestion; optional Gemini structured evaluation with exact-quote validation. | Source in repo; see [snapshot manifest](snapshot-manifest.json). |
-| Test | 23 unit and HTTP-route tests; offline challenge reference; two live assessments reported by entrant. | [test log](test-results.txt), [challenge reference](../challenge/reference.json). |
-| Review | Entrant tested archive/restore, navigation and live assessment; review of local binding, key handling, consent, quote validation and failure semantics during submission preparation. | [review notes](review.md). Separate Codex code review evidence must be added from the actual session. |
-| Document | README, challenge guide, original project PDF, AGENTS.md and this pack. | [Original documentation](../docs/EvidenceMatch-Project-Documentation.pdf); latest README and guide supersede earlier tab names. |
-| Ship | Version 5.3 runnable local archive, application files unchanged. Public repo and release still need to be published by entrant. | Fresh setup in [README](../README.md). Public URL to record once verified. |
-| Automate | GitHub Actions configured to run the test suite on pushes, pull requests and manual dispatch, without a model credential. | [Workflow](../.github/workflows/tests.yml); local test command verified; hosted run pending publication. |
+| Stage | Work and supporting evidence |
+|---|---|
+| Understand | Completed. Keyword matching can reward vague claims and overlook equivalent experience. Recruiters need traceable passages and retain the final decision. See [business requirements, section 1](../docs/EvidenceMatch-Project-Documentation.pdf). |
+| Plan | Completed. Reuse a local library, confirm a job checklist, inspect matches and review the shortlist. Route unreadable or incomplete evidence to a person. See [workflow](../README.md) and sections 2 and 3 of the project PDF. |
+| Build | The application was completed across [nine preserved versions](snapshot-manifest.json), from the first matching prototype through job archive and restore. December Codex provenance remains limited. See the separate [January Codex session](codex-session.md). |
+| Test | [23 offline tests passed](test-results.txt). The local server and fixed demo responded successfully. The entrant reported separate live results and an interrupted batch below. |
+| Review | Codex inspected permissions, provider requests, quote checks, failure handling, packaging and setup. [Review findings and documentation fixes](review.md) include a Windows launcher fallback and disclosure of the advanced provider path. |
+| Document | Checked the [README](../README.md), [AGENTS.md](../AGENTS.md), [challenge guide](../challenge/CHALLENGE-GUIDE.md), five-page [original PDF](../docs/EvidenceMatch-Project-Documentation.pdf) and this evidence pack. Follow the README for current navigation and setup. |
+| Ship | Runnable ZIP prepared for local use. Follow the [quick start](../README.md) after extraction. Public repository and release remain unpublished. |
+| Automate | The [workflow](../.github/workflows/tests.yml) targets Ubuntu and Python 3.12 on push, pull request or manual dispatch. It installs requirements and runs unittest. Hosted execution is unverified. |
 
-## Why these models and tools
+## Development history and models
 
-- **Development assistance:** ChatGPT-assisted implementation and iteration in December, including code generation/edits, test execution, file packaging and documentation. The exact historical OpenAI model and use of the standalone Codex interface are not established by the retained ZIPs; do not guess. Record the actual selected Codex model and session evidence from the final review and automation verification.
-- **Application runtime:** Google Gemini `gemini-3.5-flash-lite` (configurable via `GEMINI_MODEL`) generates job criteria and evaluates selected CV text. The free tier was chosen for accessible testing. It is separate from development assistance. The guidelines provided by the entrant require Codex to build and lifecycle evidence, but do not explicitly mandate an OpenAI runtime. Disclose Gemini transparently.
-- **No-key demonstration:** deliberately fixed reference report, not an AI inference result and not a model benchmark.
-- **Capabilities demonstrated in the code:** multi-file library, extraction, reuse of validated criteria, structured model responses, exact-quote checking, bounded retry and error handling, offline example, user-confirmation gates.
+The [manifest](snapshot-manifest.json) records nine December 9-16, 2026 archives. Their Git commits were imported on January 1, 2027 in version order. A tenth commit prepared the submission. All ten dates reflect January work. The original ZIPs were unavailable for an independent checksum comparison.
 
-## Results and limitations
+The project PDF credits ChatGPT with requirements, implementation and debugging. The exact December model and earlier Codex usage are unverified. The [Codex record](codex-session.md) covers review, testing, documentation and packaging only.
 
-The illustrative scenario compares Dev Mehra (4/4 fixed keyword phrases, insufficient evidence for the required hands-on diagnosis and current certification) with Nisha Rao (2/4 phrases, direct documented diagnosis and stated credentials). In separate live runs, the entrant observed Nisha on the suggested shortlist and Dev in Needs review. The five-CV live batch did not finish because Gemini returned HTTP 503; it does not establish a completed five-candidate result or any accuracy statistic. A temporary provider error is not a failed candidate. A quote verifies text presence, not the truth of a claim.
+The main live workflow uses Google Gemini `gemini-3.5-flash-lite` by default. The entrant selected it for free-tier prototype access. The separate advanced prototype defaults to OpenAI `gpt-4.1-mini`. Neither runtime provider was called during this review.
 
-## Commit provenance
+## Test outcomes
 
-The original project was delivered as versioned archives from December 9–16, 2026, not as a recorded Git repository. The preserved genuine snapshots were imported into Git on January 1, 2027 in version order, and a submission-preparation commit follows. Commit timestamps reflect the actual import dates; see each commit description and the [SHA-256 snapshot manifest](snapshot-manifest.json). No historical Git dates or original Codex logs were fabricated. This is a reconstructed version history, not a contemporaneous December Git history.
+**Offline.** The fixed [reference](../challenge/reference.json) places Nisha Rao on the suggested shortlist with 2/4 keyword phrases and Dev Mehra in Needs review with 4/4. The demo validates prewritten labels against fictional PDFs. It measures neither live model accuracy nor hiring suitability.
 
-## Before submission
-
-Confirm the public GitHub URL and release download work while signed out; confirm the hosted CI result; complete actual Codex session evidence; check the original workshop window and any additional organizer guidance. Never submit private working CVs, SQLite data, credentials, or private chat transcripts.
+**Live, reported by the entrant.** Separate Gemini runs placed Nisha on the suggested shortlist and Dev in Needs review. A five-CV batch stopped with HTTP 503. There is no verified complete live batch or accuracy statistic. A provider failure leaves a CV unassessed.
