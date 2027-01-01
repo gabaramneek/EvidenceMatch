@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EvidenceMatch · CV review</title>
+<style>
+:root{font:16px/1.5 system-ui;color:#142845;background:#edf3f7}*{box-sizing:border-box}body{margin:0}main{max-width:1120px;margin:auto;padding:28px 22px 60px}header{background:#142845;color:white;border-radius:20px;padding:32px 36px}header p{max-width:620px;color:#e4edf7}h1{font-size:clamp(2rem,5vw,3.8rem);line-height:1.1;margin:.3em 0}h2,h3,p{margin:.5em 0}small{font-size:.85rem}.eyebrow{color:#8ce7d4;font-weight:750;letter-spacing:.12em}section,article{background:#fff;border:1px solid #d8e3eb;border-radius:14px;padding:20px;margin-top:16px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.card{background:#f2f6fa;border-radius:10px;padding:13px;min-width:0}label{font-weight:700}textarea{display:block;width:100%;min-height:115px;border:1px solid #a6b9cc;border-radius:8px;padding:10px;font:inherit;margin:4px 0 12px}button{border:1px solid #1a5a56;border-radius:8px;background:#155a52;color:white;font:inherit;font-weight:700;padding:10px 14px;margin:5px 8px 5px 0;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}.secondary{color:#163953;background:white;border-color:#a6b9cc}button:focus-visible,textarea:focus-visible{outline:3px solid #007c70;outline-offset:2px}.badge{font-weight:700;font-size:.85rem;display:inline-block;border-radius:50px;padding:3px 8px;background:#e3ebf4}.good{background:#d1f4e4;color:#0c503a}.warn{background:#ffedc5;color:#604000}.muted{color:#4b6179}.note{border-left:3px solid #a8b9c8;padding-left:10px;overflow-wrap:anywhere}details{margin:10px 0}summary{font-weight:650;cursor:pointer}.error{color:#8a2424}input[type=file]{max-width:100%}@media(max-width:660px){.grid{grid-template-columns:1fr}main{padding:12px}header{padding:22px}}
+</style>
+<main><header><div class="eyebrow">RECRUITMENT REVIEW WORKBENCH</div><h1>EvidenceMatch</h1><p>See what a CV actually demonstrates against a job description. Compare hands-on examples, vague claims, and missing requirements without relying on keyword counts.</p><button id="demo">Load rotating equipment demo</button></header>
+<section><h2>Job and candidates</h2><label for="job">Job description</label><textarea id="job" maxlength="12000" placeholder="Paste the job description, with must-haves and preferred qualifications."></textarea><div class="grid"><div><label for="cv0">Candidate A</label><textarea id="cv0" maxlength="16000" placeholder="Paste a redacted CV"></textarea><input type="file" id="file0" accept=".txt,.md,text/plain" aria-label="Upload Candidate A text CV"></div><div><label for="cv1">Candidate B (optional)</label><textarea id="cv1" maxlength="16000" placeholder="Paste another redacted CV to compare"></textarea><input type="file" id="file1" accept=".txt,.md,text/plain" aria-label="Upload Candidate B text CV"></div></div>
+<details><summary>Optional: Official certificate syllabus</summary><label for="notes">Paste the issuer’s URL and relevant syllabus excerpt</label><textarea id="notes" maxlength="8000" placeholder="The syllabus can support curriculum overlap, not hands-on experience or completion."></textarea></details>
+<p id="config" class="muted"></p><label><input id="permission" type="checkbox"> I have permission to send these redacted texts to the AI provider.</label><br><button id="run">Analyze with AI</button><button class="secondary" id="clear">Clear inputs</button><p id="state" role="status" aria-live="polite"></p></section>
+<div id="report" aria-label="Evidence report"></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const add=(p,tag,s,c)=>{const e=document.createElement(tag);if(s)e.textContent=s;if(c)e.className=c;p.append(e);return e};
+let sample=null, live=false; const ids=['job','cv0','cv1','notes'];
+function render(data,names){
+const box=$('report');box.replaceChildren();
+const overview=add(box,'section');add(overview,'h2','Evidence report');add(overview,'p',data.mode,'muted');
+for(let i=0;i<names.length;i++){
+ const other=data.requirements.filter(r=>r.kind==='Required'&&r.assessments[i].status!=='Demonstrated');
+ const unknown=data.requirements.some(r=>r.kind==='Unclear');
+ const explicit=data.requirements.some(r=>r.kind==='Required');
+ add(overview,'p',names[i]+': '+(other.length?other.length+' required item'+(other.length===1?'':'s')+' not demonstrated. Review before shortlisting.':unknown||!explicit?'Review which requirements are mandatory.':'The CV supports all identified must-haves; recruiter review still required.'));
+}
+for(const r of data.requirements){
+ const article=add(box,'article');add(article,'span',r.kind,'badge');add(article,'h3',r.label);add(article,'p',r.source,'note muted');
+ const grid=add(article,'div','','grid');
+ r.assessments.forEach((a,i)=>{const card=add(grid,'div','','card');add(card,'h3',names[i]);add(card,'span',a.status,'badge '+(a.status==='Demonstrated'?'good':a.status==='Needs clarification'?'warn':''));if(a.quote)add(card,'p','“'+a.quote+'”','note');add(card,'p',a.reason);if(a.follow_up)add(card,'p','Ask: '+a.follow_up,'muted');});
+}
+}
+function message(s,error=false){$('state').textContent=s;$('state').className=error?'error':''}
+function showDemo(){if(!sample)return;const t=sample.inputs;[t.job,t.candidates[0].cv,t.candidates[1].cv,t.certificate_notes].forEach((v,i)=>$(ids[i]).value=v);$('permission').checked=false;render(sample.report,t.candidates.map(c=>c.name));message('Fictional demo loaded. No documents were sent to an AI provider.')}
+$('demo').onclick=showDemo;
+$('clear').onclick=()=>{ids.forEach(id=>$(id).value='');[0,1].forEach(i=>$('file'+i).value='');$('permission').checked=false;$('report').replaceChildren();message('Inputs cleared.')};
+[0,1].forEach(i=>$('file'+i).onchange=async e=>{const f=e.target.files[0];if(!f)return;if(f.size>64000||!(/\.(txt|md)$/i.test(f.name))){message('Choose a small plain-text CV (.txt or .md).',true);return}const s=await f.text();if(s.length>16000){message('CVs are limited to 16,000 characters.',true);return}$('cv'+i).value=s;message('Text loaded locally. Review and redact it before sending.');});
+$('run').disabled=true;
+fetch('/demo').then(r=>r.json()).then(d=>{sample=d;live=d.live;$('run').disabled=!live;$('config').textContent=live?'Live mode available. Redact personal details before sending.':'Live mode needs a server API key. The sample demo works without one.';showDemo()}).catch(()=>message('Could not load demo. Start the app with Python rather than opening the HTML file by itself.',true));
+$('run').onclick=async()=>{
+ const candidates=[0,1].map(i=>({name:'Candidate '+('AB'[i]),cv:$('cv'+i).value})).filter(c=>c.cv.trim());
+ if(!$('job').value.trim()||!candidates.length){message('Add a job description and at least one CV.',true);return}
+ if(!$('permission').checked){message('Confirm permission before sending these texts.',true);return}
+ $('run').disabled=true;$('demo').disabled=true;$('clear').disabled=true;message('Checking evidence against each job requirement…');
+ try{const r=await fetch('/match',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({job:$('job').value,candidates,certificate_notes:$('notes').value,permission:true})});const d=await r.json();if(!r.ok)throw Error(d.error||'Analysis failed.');render(d,candidates.map(c=>c.name));message('Report ready. A recruiter should review the evidence and any gaps.')}catch(e){message(e.message,true)}finally{$('run').disabled=!live;$('demo').disabled=false;$('clear').disabled=false}
+};
+</script></html>
