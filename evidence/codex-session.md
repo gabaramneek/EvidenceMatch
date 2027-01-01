@@ -46,8 +46,12 @@ OK
 
 ## Hosted automation verification
 
-The entrant confirmed that [GitHub Actions run 53147266054](https://github.com/gabaramneek/EvidenceMatch/actions/runs/53147266054) **passed** on January 1, 2027 for commit `8bbec85` in the [public EvidenceMatch repository](https://github.com/gabaramneek/EvidenceMatch). The run took 14 seconds. Hosted automation verification is complete. GitHub Release publication is pending.
+The entrant confirmed that [GitHub Actions run 53147266054](https://github.com/gabaramneek/EvidenceMatch/actions/runs/53147266054) **passed** on January 1, 2027 for commit `8bbec85` in the [public EvidenceMatch repository](https://github.com/gabaramneek/EvidenceMatch). The run took 14 seconds. Hosted automation verification is complete.
 
-## Refreshed release check
+## Local ZIP check before publication
 
 A Python check using zipfile, subprocess and urllib.request extracted the reviewed ZIP into a temporary directory. All 33 files matched the working tree allowing for Git line endings, and relative Markdown links resolved. The first packaged rerun of `python -m unittest -v` passed all 23 tests in 2.121 seconds. The server returned HTTP 200 for the homepage and fixed demo. The navigation order was Candidate Library, Job Workspace, Match Candidates, Shortlist. All five results loaded and each downloaded PDF matched its bundled original byte for byte.
+
+## Ship complete
+
+The entrant confirmed publication and verified public access to the [v5.3-submission release](https://github.com/gabaramneek/EvidenceMatch/releases/tag/v5.3-submission). The tagged source archive preserves commit `ebd4ff2` at publication. Its documentation still reflects the earlier pending status. This subsequent confirmation on `main` leaves the release tag and archive unchanged.

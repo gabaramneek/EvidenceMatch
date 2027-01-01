@@ -71,6 +71,7 @@ In **Job Workspace**, select a saved job above **Manage saved jobs**. The dropdo
 - [Lifecycle evidence pack](evidence/README.md) and [snapshot provenance](evidence/snapshot-manifest.json).
 - [Original project documentation (PDF)](docs/EvidenceMatch-Project-Documentation.pdf), dated December 16, 2026. The evidence pack records subsequent submission preparation.
 - [AGENTS.md](AGENTS.md) gives coding agents the project-specific constraints.
-- The [EvidenceMatch repository](https://github.com/gabaramneek/EvidenceMatch) is public. GitHub Release publication is pending.
+- **Ship complete.** Download **Source code (zip)** from the public [v5.3-submission release](https://github.com/gabaramneek/EvidenceMatch/releases/tag/v5.3-submission) and follow the quick start above.
+- The tagged archive preserves commit `ebd4ff2` as it stood at publication. Its README still lists publication as pending. The [public repository on main](https://github.com/gabaramneek/EvidenceMatch) records this later confirmation.
 - [GitHub Actions run 53147266054](https://github.com/gabaramneek/EvidenceMatch/actions/runs/53147266054) passed on January 1, 2027 for commit `8bbec85` in 14 seconds. Hosted automation verification is complete. The workflow runs on pushes, pull requests and manual dispatch without provider keys.
 - The app is intended to be run locally from a release, not deployed publicly with personal CVs.

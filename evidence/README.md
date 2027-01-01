@@ -2,7 +2,7 @@
 
 Ramneek Singh | GeeksforGeeks | Reviewed January 1, 2027 | Supplied deadline January 5, 2027
 
-The [public EvidenceMatch repository](https://github.com/gabaramneek/EvidenceMatch) is available and hosted automation verification is complete. **GitHub Release publication is pending.** The workshop date is unconfirmed. Check the one-month window against the actual workshop date, development start and submission date before claiming eligibility.
+The [public EvidenceMatch repository](https://github.com/gabaramneek/EvidenceMatch) and [v5.3-submission release](https://github.com/gabaramneek/EvidenceMatch/releases/tag/v5.3-submission) are available. **Ship and Automate are complete.** The workshop date is unconfirmed. Check the one-month window against the actual workshop date, development start and submission date before claiming eligibility.
 
 ## Lifecycle
 
@@ -14,7 +14,7 @@ The [public EvidenceMatch repository](https://github.com/gabaramneek/EvidenceMat
 | Test | [23 offline tests passed](test-results.txt). The local server and fixed demo responded successfully. The entrant reported separate live results and an interrupted batch below. |
 | Review | Codex inspected permissions, provider requests, quote checks, failure handling, packaging and setup. [Review findings and documentation fixes](review.md) include a Windows launcher fallback and disclosure of the advanced provider path. |
 | Document | Checked the [README](../README.md), [AGENTS.md](../AGENTS.md), [challenge guide](../challenge/CHALLENGE-GUIDE.md), five-page [original PDF](../docs/EvidenceMatch-Project-Documentation.pdf) and this evidence pack. Follow the README for current navigation and setup. |
-| Ship | The [source repository](https://github.com/gabaramneek/EvidenceMatch) is public. The runnable ZIP is ready for local use with the [quick start](../README.md). GitHub Release publication is pending. |
+| Ship | **Complete.** The entrant verified public access to [v5.3-submission](https://github.com/gabaramneek/EvidenceMatch/releases/tag/v5.3-submission). Download the source ZIP and follow the [quick start](../README.md). The archive preserves commit `ebd4ff2` at publication, including the earlier pending status. The later release confirmation is recorded on `main`. |
 | Automate | Hosted verification complete. [GitHub Actions run 53147266054](https://github.com/gabaramneek/EvidenceMatch/actions/runs/53147266054) passed on January 1, 2027 for commit `8bbec85` in 14 seconds. The [workflow](../.github/workflows/tests.yml) installs dependencies and runs unittest on Ubuntu with Python 3.12. |
 
 ## Development history and models
