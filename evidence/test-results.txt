@@ -1,0 +1,28 @@
+test_example (test_app.Tests.test_example) ... ok
+test_fabrication (test_app.Tests.test_fabrication) ... ok
+test_http (test_app.Tests.test_http) ... ok
+test_model_contract (test_app.Tests.test_model_contract) ... ok
+test_archive_workflow_preserves_saved_job_and_cv_library (test_jobs.WorkspaceTest.test_archive_workflow_preserves_saved_job_and_cv_library) ... ok
+test_gemini_request_has_description_and_no_cvs (test_jobs.WorkspaceTest.test_gemini_request_has_description_and_no_cvs) ... ok
+test_hallucinated_quote_rejected (test_jobs.WorkspaceTest.test_hallucinated_quote_rejected) ... ok
+test_manual_http_workflow_and_consent (test_jobs.WorkspaceTest.test_manual_http_workflow_and_consent) ... ok
+test_unclear_requires_review (test_jobs.WorkspaceTest.test_unclear_requires_review) ... ok
+test_bulk_reimport_persist_and_download (test_library.TestCandidateLibrary.test_bulk_reimport_persist_and_download) ... ok
+test_cross_origin_rejected (test_library.TestCandidateLibrary.test_cross_origin_rejected) ... ok
+test_no_ai_calls_in_import (test_library.TestCandidateLibrary.test_no_ai_calls_in_import) ... ok
+test_challenge_reference_and_keyword_counterexample (test_shortlist.ShortlistTests.test_challenge_reference_and_keyword_counterexample) ... ok
+test_consent_stale_and_draft_do_not_contact_provider (test_shortlist.ShortlistTests.test_consent_stale_and_draft_do_not_contact_provider) ... ok
+test_demo_both_checklists (test_shortlist.ShortlistTests.test_demo_both_checklists) ... ok
+test_http_routes (test_shortlist.ShortlistTests.test_http_routes) ... ok
+test_limit_without_short_retry_stops_batch (test_shortlist.ShortlistTests.test_limit_without_short_retry_stops_batch) ... ok
+test_mock_gemini_uses_only_checklist_and_selected_text (test_shortlist.ShortlistTests.test_mock_gemini_uses_only_checklist_and_selected_text) ... ok
+test_persistent_errors_are_bounded_and_sanitized (test_shortlist.ShortlistTests.test_persistent_errors_are_bounded_and_sanitized) ... ok
+test_preferred_only_does_not_shortlist (test_shortlist.ShortlistTests.test_preferred_only_does_not_shortlist) ... ok
+test_quote_validation_and_incomplete_results (test_shortlist.ShortlistTests.test_quote_validation_and_incomplete_results) ... ok
+test_retry_recovers_from_temporary_service_error (test_shortlist.ShortlistTests.test_retry_recovers_from_temporary_service_error) ... ok
+test_unreadable_never_sent (test_shortlist.ShortlistTests.test_unreadable_never_sent) ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 1.205s
+
+OK

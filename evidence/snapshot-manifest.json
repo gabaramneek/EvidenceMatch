@@ -1,0 +1,74 @@
+[
+  {
+    "version": "v1",
+    "archive": "EvidenceMatch.zip",
+    "archive_date": "2026-12-09",
+    "sha256": "0c82b580ca8286e7dd5d2a37852fa35c0b3184331fe26408b3479726177ab0e1",
+    "import_commit": "9c04a50492ea8382831fb0ad75aa5bb13503658a",
+    "summary": "Initial evidence-based matching prototype"
+  },
+  {
+    "version": "v2",
+    "archive": "EvidenceMatch-v2.zip",
+    "archive_date": "2026-12-12",
+    "sha256": "13568ee79097c77bc93f35d58060585c1b2555510de419158b2faaac21d4b252",
+    "import_commit": "3ee8f8ad75434ecd37c49d9a67d853f7394183f3",
+    "summary": "Candidate library and PDF/DOCX ingestion"
+  },
+  {
+    "version": "v3",
+    "archive": "EvidenceMatch-v3.zip",
+    "archive_date": "2026-12-12",
+    "sha256": "940532715128384e8641ebd51abf496e7467d8a0b2d6e4cb91ded442ceb41a97",
+    "import_commit": "0105b0b364382c17b61f3b72593ea5992974a520",
+    "summary": "Saved job workspace and confirmed criteria"
+  },
+  {
+    "version": "v4",
+    "archive": "EvidenceMatch-v4.zip",
+    "archive_date": "2026-12-16",
+    "sha256": "8ba76962a71308355aae00e4c54b63ade417ed420bf7b6a298d400498cfb0695",
+    "import_commit": "938e01c298ce4f1f77a6493ed179da4eaf220549",
+    "summary": "Candidate review and shortlist workflow"
+  },
+  {
+    "version": "v4.1",
+    "archive": "EvidenceMatch-v4.1.zip",
+    "archive_date": "2026-12-16",
+    "sha256": "98d3cea61a1858ba5236881b65b6c617bfa61f9199d7567bdc7e8e8a35fd825c",
+    "import_commit": "fb51003a8eec7c863c95301ad7f781b2f669b76b",
+    "summary": "Refine provider failure and review handling"
+  },
+  {
+    "version": "v5",
+    "archive": "EvidenceMatch-v5.zip",
+    "archive_date": "2026-12-16",
+    "sha256": "c8f3ab18653d607076821f288c4771033e7d5fc5e17d8c7ea8cf6fba604658f1",
+    "import_commit": "0d8c0d2e928c99f37cfc035b5928560e4e89cb5d",
+    "summary": "Fictional challenge CVs and reference demo"
+  },
+  {
+    "version": "v5.1",
+    "archive": "EvidenceMatch-v5.1.zip",
+    "archive_date": "2026-12-16",
+    "sha256": "2144e75a7c7313c24d6e7fc8681e632265954a51cf73387be026a9c87ffce143",
+    "import_commit": "49f9a49e4e99aa870bbd4ca120349de8a70dcfd8",
+    "summary": "Live checklist generation workflow"
+  },
+  {
+    "version": "v5.2",
+    "archive": "EvidenceMatch-v5.2.zip",
+    "archive_date": "2026-12-16",
+    "sha256": "901c539a40f8aaa0f8e8fa8ede4b3b98bf24d4b524c384b87c7dd4c564b17c26",
+    "import_commit": "c5a4bb6ac01dfe9df2196ed78aa6082d5d4abc06",
+    "summary": "Reorder tabs and rename Match Candidates"
+  },
+  {
+    "version": "v5.3",
+    "archive": "EvidenceMatch-v5.3.zip",
+    "archive_date": "2026-12-16",
+    "sha256": "6142b3920e35f54aee9d837f5f2f36d086c09e57c1faa3a4d866c9ce62346134",
+    "import_commit": "c5f2f7538856314c8dcbab37a113bc672701e6e1",
+    "summary": "Archive and restore saved jobs"
+  }
+]

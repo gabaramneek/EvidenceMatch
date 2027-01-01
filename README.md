@@ -1,13 +1,13 @@
-# EvidenceMatch v5.1
+# EvidenceMatch v5.3 — challenge submission
 ## Explainable CV review for the GeeksforGeeks AI app challenge
 
 EvidenceMatch helps a recruiter see which parts of a CV support a job requirement, even when the CV uses different language. It distinguishes direct evidence from vague claims and missing information. It is a local prototype; it does not reject applicants, verify credentials, or make hiring decisions.
 
 ### Quick start on Windows
 
-1. Stop an earlier version with Ctrl+C. Unzip into the same application folder and replace the app files, not the existing `data` folder. That folder contains your saved jobs and CVs. For a fresh install, use a new folder.
-2. Open PowerShell in the folder containing `app.py`. If you haven't already installed the dependencies, run `py -m pip install -r requirements.txt`. Then run `py app.py`.
-3. Open http://localhost:8000. Go to **Final Test → Run challenge demo**. No external service or API key is needed for this example.
+1. Stop an earlier version with Ctrl+C. For a judge's fresh install, extract the release into a new folder. Do not copy an existing `data` folder or credentials. The app creates local storage automatically.
+2. Install Python 3.12 (the tested version), then open PowerShell in the folder containing `app.py`. If you haven't already installed the dependencies, run `py -m pip install -r requirements.txt`. Then run `py app.py`.
+3. Open http://localhost:8000. Go to **Match Candidates → Run challenge demo**. No external service or API key is needed for this example.
 4. Expand **Nisha Rao** in Suggested shortlist and **Dev Mehra** in Needs review. Their underlying CVs are downloadable from the result. The demo uses five fictional CVs and prewritten reference labels. It is not a live model run.
 
 On macOS/Linux, use `python3` in place of `py`. If port 8000 is already in use, stop the older copy before reopening. Keep the terminal running while using the app.
@@ -16,13 +16,13 @@ On macOS/Linux, use `python3` in place of `py`. If port 8000 is already in use, 
 
 - **Candidate Library:** Import up to ten text-based PDFs or Word DOCX files at a time, up to 5 MiB each. Preview the text, download the original, or remove a document. Identical uploads are detected by checksum. Image-only or partly unreadable files go to Needs review; OCR is not included.
 - **Job Workspace:** Paste a job description, add a checklist by hand or ask Gemini to suggest one, and confirm which criteria are required or preferred. Source quotes must appear in the job description. Drafts are not eligible for matching.
+- **Match Candidates:** Paste the job, confirm the checklist, select the saved CVs, and run the review. Results appear immediately below the controls when the assessment finishes; no tab switch is needed.
 - **Shortlist:** Inspect the current review without the input form. Expand each candidate for exact passages, reasoning, and optional follow-up questions.
-- **Final Test:** Paste the job, confirm the checklist, select the saved CVs, and run the review. Results appear immediately below the controls when the assessment finishes; no tab switch is needed.
 
 ### Try a live run with the five CVs
 
 1. In **Candidate Library**, upload the five PDFs from `challenge/cvs`.
-2. In **Final Test**, choose **Load challenge job** or paste `challenge/Rotating-Equipment-Engineer.txt`. No criteria are prefilled. Approve sending the description, then click **Suggest checklist** to generate the criteria with Gemini. Review and confirm the required versus preferred items. Keep SAP PM preferred for this example. **Manual options** is a fallback, not part of the live demo.
+2. In **Match Candidates**, choose **Load challenge job** or paste `challenge/Rotating-Equipment-Engineer.txt`. No criteria are prefilled. Approve sending the description, then click **Suggest checklist** to generate the criteria with Gemini. Review and confirm the required versus preferred items. Keep SAP PM preferred for this example. **Manual options** is a fallback, not part of the live demo.
 3. Select the confirmed job, choose the five fictional CVs only, approve sending the text and checklist to Gemini, and choose **Review selected CVs**. Scroll to the results or open Shortlist. You can use **Stop after current CV** to avoid sending the rest of a batch.
 4. Compare live evidence and lanes with the reference results in [Challenge guide](challenge/CHALLENGE-GUIDE.md). Model interpretations can differ. A service error means **unassessed**, not a mismatch.
    
@@ -62,3 +62,11 @@ On Bash: `read -rs GEMINI_API_KEY; export GEMINI_API_KEY`, then `python3 app.py`
 ### Hide practice jobs before a demo
 
 In **Job Workspace**, select a saved job above **Manage saved jobs**. The dropdown shows its job number and criterion count, even when titles are identical. Open **Manage saved jobs** and choose **Archive selected job**, then confirm. Archived jobs disappear from the job editor and **Match Candidates** dropdowns, but their data and checklists are preserved. Use **Restore** under Archived jobs to bring one back. No CVs are affected. If you revert to a pre-archive version of the app, it will not read the archive flags.
+
+### Challenge submission materials
+
+- [Lifecycle evidence pack](evidence/README.md) and [snapshot provenance](evidence/snapshot-manifest.json).
+- [Original project documentation (PDF)](docs/EvidenceMatch-Project-Documentation.pdf), dated December 16, 2026. The evidence pack records subsequent submission preparation.
+- [AGENTS.md](AGENTS.md) gives coding agents the project-specific constraints.
+- GitHub Actions runs the local test suite on pushes and pull requests; it requires no Gemini key.
+- The app is intended to be run locally from a release, not deployed publicly with personal CVs.
